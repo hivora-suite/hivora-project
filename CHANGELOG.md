@@ -1,0 +1,8 @@
+# Changelog
+
+## [Non publié]
+
+## [0.1.0-rc.1]
+
+- Socle de l'application : route de santé et page d'accueil.
+- Image Docker amd64 et arm64, installation par Docker Compose.
