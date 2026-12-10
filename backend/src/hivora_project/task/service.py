@@ -14,7 +14,7 @@ from hivora_project.member import access
 from hivora_project.member.access import Actor, InsufficientProjectRoleError
 from hivora_project.member.models import ProjectMember, ProjectRole, Role
 from hivora_project.project.models import Project
-from hivora_project.project.service import ProjectArchivedError, check_start, open_project
+from hivora_project.project.service import ProjectArchivedError, check_period, open_project
 from hivora_project.task import history
 from hivora_project.task.models import (
     BoardColumn,
@@ -389,7 +389,7 @@ class TaskService:
         async with self.sessions() as session, session.begin():
             view = await open_project(session, actor, project_id, ProjectRole.CONTRIBUTOR)
             task = await _task(session, project_id, task_id)
-            check_start(view.project, changes.get("start_date"), changes.get("due_date"))
+            check_period(view.project, changes.get("start_date"), changes.get("due_date"))
             events = await history.card_changes(session, task, changes)
             start = changes.get("start_date", task.start_date)
             due = changes.get("due_date", task.due_date)

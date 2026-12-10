@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-import { hhmm, iso, minutes } from "./dates";
+import { hhmm, iso, minutes, outside, type Period } from "./dates";
 import { barEnds, Chip, hiddenOn, MAX_LANES, More, onDay, SHADE, timed, weekBars, type Draft, type Item } from "./items";
 
 const HOUR = 56; // px
@@ -34,7 +34,7 @@ function lanes(items: Item[], day: string) {
 }
 
 /** Days split into hours (one day, or a week); dragging over the hours drafts a timed event. */
-export function TimeView({ days, items, onCreate, start = "" }: { days: Date[]; items: Item[]; onCreate?: (draft: Draft) => void; start?: string }) {
+export function TimeView({ days, items, onCreate, period }: { days: Date[]; items: Item[]; onCreate?: (draft: Draft) => void; period?: Period }) {
   const { t, lang } = useI18n();
   const scroller = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<{ day: string; a: number; b: number } | null>(null);
@@ -116,7 +116,7 @@ export function TimeView({ days, items, onCreate, start = "" }: { days: Date[]; 
                   key={day}
                   role="group"
                   aria-label={label}
-                  className={cn("relative touch-none select-none border-l", d.getDay() % 6 === 0 && SHADE.quiet, day === today && SHADE.today, day < start && SHADE.before, onCreate && "cursor-cell")}
+                  className={cn("relative touch-none select-none border-l", d.getDay() % 6 === 0 && SHADE.quiet, day === today && SHADE.today, outside(period, day) && SHADE.before, onCreate && "cursor-cell")}
                   style={{ height: 24 * HOUR, backgroundImage: `repeating-linear-gradient(to bottom, transparent 0 ${HOUR - 1}px, var(--border) ${HOUR - 1}px ${HOUR}px)` }}
                   onPointerDown={(e) => {
                     if (!onCreate || e.button !== 0) return;

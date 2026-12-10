@@ -493,3 +493,13 @@ label:has(> span > input:not(:disabled)) {
 @keyframes hv-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .entering { animation: hv-fade-in 200ms var(--ease-out) both; }
 .entering-bar { transform-origin: left; animation: hv-fill 850ms var(--ease-out) both; }
+
+/* ---- Export (D43) ---- */
+/* Printing the Export tab prints its sheet alone, in colour, on landscape pages. */
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  body:has([data-export-sheet]) :is(aside, [data-no-export]) { display: none !important; }
+  body:has([data-export-sheet]) main { padding: 0 !important; animation: none !important; }
+  [data-export-pane] { overflow: visible !important; max-height: none !important; border: 0 !important; padding: 0 !important; }
+  [data-export-sheet] { print-color-adjust: exact; }
+}

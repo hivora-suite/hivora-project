@@ -55,7 +55,7 @@ export function Calendar({ project }: { project: Project }) {
   return (
     <div className="mb-6 grid gap-3">
       {failure && <Alert tone="danger">{errorMessage(failure)}</Alert>}
-      <Planner items={items} onCreate={canEdit ? setEvent : undefined} start={project.personal ? undefined : project.start_date} />
+      <Planner items={items} onCreate={canEdit ? setEvent : undefined} period={project.personal ? undefined : { start: project.start_date, end: project.end_date ?? null }} />
       <TaskDialog
         projectId={project.id}
         task={board?.tasks.find((task) => task.id === openId)}

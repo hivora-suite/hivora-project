@@ -8,7 +8,7 @@ from hivora_project.core.errors import NotFoundError, ValidationError
 from hivora_project.member.access import Actor
 from hivora_project.member.models import ProjectRole
 from hivora_project.planning.models import CalendarEvent
-from hivora_project.project.service import check_start, open_project
+from hivora_project.project.service import check_period, open_project
 
 
 class EventNotFoundError(NotFoundError):
@@ -78,7 +78,7 @@ async def _open(
     if project_id is not None:
         view = await open_project(session, actor, project_id, needed, writable=writable)
         if dates:
-            check_start(view.project, *dates.values())
+            check_period(view.project, *dates.values())
 
 
 async def _event(

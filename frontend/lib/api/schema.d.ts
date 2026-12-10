@@ -1328,6 +1328,8 @@ export interface components {
              * @default
              */
             description: string;
+            /** End Date */
+            end_date?: string | null;
             /**
              * Language
              * @default fr
@@ -1353,6 +1355,11 @@ export interface components {
             created_at: string;
             /** Description */
             description: string;
+            /**
+             * End Date
+             * @description Nothing of the project is dated after it
+             */
+            end_date: string | null;
             /** Id */
             id: number;
             /** Name */
@@ -1384,6 +1391,11 @@ export interface components {
         ProjectUpdateIn: {
             /** Description */
             description?: string | null;
+            /**
+             * End Date
+             * @description null clears it
+             */
+            end_date?: string | null;
             /** Name */
             name?: string | null;
             /** Start Date */

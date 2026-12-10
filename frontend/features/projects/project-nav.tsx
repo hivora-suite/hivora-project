@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, ChartGantt, ChevronsDownUp, ListTree, ChevronsUpDown, Minus, Pin, Plus, SlidersHorizontal, SquareKanban, Users } from "lucide-react";
+import { CalendarDays, ChartGantt, Download, ChevronsDownUp, ListTree, ChevronsUpDown, Minus, Pin, Plus, SlidersHorizontal, SquareKanban, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -18,6 +18,7 @@ const TABS: { path: string; label: MessageKey; icon: typeof Users; manager?: boo
   { path: "/project/planning/", label: "project.tab.planning", icon: CalendarDays },
   { path: "/project/wbs/", label: "project.tab.wbs", icon: ListTree },
   { path: "/project/gantt/", label: "project.tab.gantt", icon: ChartGantt },
+  { path: "/project/export/", label: "project.tab.export", icon: Download },
   { path: "/project/members/", label: "project.tab.members", icon: Users },
   { path: "/project/settings/", label: "project.tab.settings", icon: SlidersHorizontal, manager: true },
 ];

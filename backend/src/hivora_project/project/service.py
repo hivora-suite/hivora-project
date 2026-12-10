@@ -27,13 +27,24 @@ class BeforeProjectStartError(ValidationError):
     code = "before_project_start"
 
 
-def check_start(project: Project, *days: object) -> None:
-    """A shared project's dates are on or after its start; a personal project has no start.
+class AfterProjectEndError(ValidationError):
+    code = "after_project_end"
+
+
+class ProjectPeriodError(ValidationError):
+    code = "project_period"
+
+
+def check_period(project: Project, *days: object) -> None:
+    """A shared project's dates are within its start and end, if set; a personal project has none.
     ``days``: values as sent; only dates are checked."""
-    if project.owner_id is None and any(
-        isinstance(d, date) and d < project.start_date for d in days
-    ):
+    if project.owner_id is not None:
+        return
+    dates = [d for d in days if isinstance(d, date)]
+    if any(d < project.start_date for d in dates):
         raise BeforeProjectStartError("a date is before the project start")
+    if project.end_date and any(d > project.end_date for d in dates):
+        raise AfterProjectEndError("a date is after the project end")
 
 
 @dataclass(frozen=True, slots=True)
@@ -128,6 +139,7 @@ class ProjectService:
         description: str,
         language: str,
         start_date: date | None = None,
+        end_date: date | None = None,
     ) -> ProjectView:
         async with self.sessions() as session, session.begin():
             project = Project(
@@ -136,7 +148,9 @@ class ProjectService:
                 created_by=actor.user_id,
                 created_at=self.clock.now(),
                 start_date=start_date or self.clock.now().date(),
+                end_date=end_date,
             )
+            _check_order(project)
             session.add(project)
             await session.flush()
             await access.add_creator(session, project.id, actor.user_id)
@@ -170,22 +184,15 @@ class ProjectService:
             return await with_pin(session, actor, view)
 
     async def update(
-        self,
-        actor: Actor,
-        project_id: int,
-        *,
-        name: str | None,
-        description: str | None,
-        start_date: date | None = None,
+        self, actor: Actor, project_id: int, changes: dict[str, object]
     ) -> ProjectView:
+        """``changes``: only the fields sent. Lines already dated outside a new period stay,
+        shown as such."""
         async with self.sessions() as session, session.begin():
             view = await open_project(session, actor, project_id, ProjectRole.MANAGER)
-            if name is not None:
-                view.project.name = name
-            if description is not None:
-                view.project.description = description
-            if start_date is not None:  # lines already dated before it stay, shown as such
-                view.project.start_date = start_date
+            for field, value in changes.items():
+                setattr(view.project, field, value)
+            _check_order(view.project)
             return await with_pin(session, actor, view)
 
     async def set_archived(self, actor: Actor, project_id: int, *, archived: bool) -> ProjectView:
@@ -241,3 +248,8 @@ class ProjectService:
             shared(await open_project(session, actor, project_id, ProjectRole.MANAGER))
             await access.remove_member(session, project_id, user_id)
             await self.on_member_removed(session, project_id, user_id)
+
+
+def _check_order(project: Project) -> None:
+    if project.end_date and project.end_date < project.start_date:
+        raise ProjectPeriodError("a project cannot end before it starts")

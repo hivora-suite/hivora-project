@@ -1224,6 +1224,18 @@
             "title": "Description",
             "type": "string"
           },
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
           "language": {
             "default": "fr",
             "enum": [
@@ -1274,6 +1286,19 @@
             "title": "Description",
             "type": "string"
           },
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nothing of the project is dated after it",
+            "title": "End Date"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -1311,7 +1336,8 @@
           "pinned",
           "personal",
           "created_at",
-          "start_date"
+          "start_date",
+          "end_date"
         ],
         "title": "ProjectOut",
         "type": "object"
@@ -1338,6 +1364,19 @@
               }
             ],
             "title": "Description"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null clears it",
+            "title": "End Date"
           },
           "name": {
             "anyOf": [

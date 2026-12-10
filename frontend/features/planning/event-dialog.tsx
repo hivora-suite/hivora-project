@@ -10,7 +10,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Input, Label, Select, Switch, Textarea } from "@/components/ui/input";
 import { LABELS } from "@/features/board/labels";
 import type { BoardColumn, CalendarEvent } from "@/lib/api/client";
-import { boardApi, eventApi, useProjectMutation, useProjectStart } from "@/lib/api/hooks";
+import { boardApi, eventApi, useProjectMutation, useProjectPeriod } from "@/lib/api/hooks";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -23,7 +23,7 @@ type Kanban = { id: number; columns: BoardColumn[] };
 /** An event's form: `event` is the event, or the slot of a new one; a new all-day one may instead be a card in a `kanban` column (D39). */
 export function EventDialog({ projectId, kanban, event, canEdit, onClose }: { projectId: number | null; kanban?: Kanban; event: CalendarEvent | Draft | null; canEdit: boolean; onClose: () => void }) {
   const { t, lang, errorMessage } = useI18n();
-  const start = useProjectStart(projectId);
+  const period = useProjectPeriod(projectId);
   const ask = useAsk();
   // ponytail: two requests, a failed update leaves an undated card; dates on card creation if that matters.
   const create = useProjectMutation(({ column, ...b }: Parameters<typeof eventApi.create>[0] & { column: number | null }) =>
@@ -108,11 +108,11 @@ export function EventDialog({ projectId, kanban, event, canEdit, onClose }: { pr
               <div className="grid grid-cols-2 gap-3">
                 <div className="grid gap-1.5">
                   <Label htmlFor="event-start">{t("planning.start")}</Label>
-                  <Input id="event-start" name="start" type="date" required min={start} defaultValue={event?.start_date} />
+                  <Input id="event-start" name="start" type="date" required {...period} defaultValue={event?.start_date} />
                 </div>
                 <div className="grid gap-1.5">
                   <Label htmlFor="event-end">{t("planning.end")}</Label>
-                  <Input id="event-end" name="end" type="date" min={start} defaultValue={event?.end_date} />
+                  <Input id="event-end" name="end" type="date" {...period} defaultValue={event?.end_date} />
                 </div>
               </div>
               )}

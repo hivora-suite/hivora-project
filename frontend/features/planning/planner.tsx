@@ -8,7 +8,7 @@ import { useI18n } from "@/lib/i18n";
 import { readPref, writePref } from "@/lib/prefs";
 import { cn } from "@/lib/utils";
 
-import { addDays, iso, parse, weekStart } from "./dates";
+import { addDays, iso, outside, parse, weekStart, type Period } from "./dates";
 import type { Draft, Item } from "./items";
 import { MonthView } from "./month-view";
 import { TimeView } from "./time-view";
@@ -18,15 +18,19 @@ const VIEWS = ["day", "week", "month", "year"] as const;
 type View = (typeof VIEWS)[number];
 
 /** The calendar of both plannings: a view, the period it shows, and its items. The view is remembered in this browser.
- * `start`: a project's first day; days before it are greyed and take no new item. */
-export function Planner({ items, onCreate: create, start }: { items: Item[]; onCreate?: (draft: Draft) => void; start?: string }) {
+ * `period`: a project's days; the others are greyed and take no new item. */
+export function Planner({ items, onCreate: create, period }: { items: Item[]; onCreate?: (draft: Draft) => void; period?: Period }) {
   const { t, lang } = useI18n();
-  const first = () => (start && start > iso(new Date()) ? parse(start) : new Date());
+  // Today, or the nearest day of the period.
+  const first = () => {
+    const today = iso(new Date());
+    return period && outside(period, today) ? parse(today < period.start ? period.start : period.end!) : new Date();
+  };
   const onCreate =
     create &&
     ((draft: Draft) => {
-      const days = draft.days?.filter((d) => !start || d >= start);
-      if (!start || (draft.start_date >= start && days?.length !== 0)) create(days ? { ...draft, start_date: days[0], end_date: days[0], days } : draft);
+      const days = draft.days?.filter((d) => !outside(period, d));
+      if (!outside(period, draft.start_date) && !outside(period, draft.end_date) && days?.length !== 0) create(days ? { ...draft, start_date: days[0], end_date: days[0], days } : draft);
     });
   const [view, setViewState] = useState<View>(() => VIEWS.find((v) => v === readPref("planning.view")) ?? "month");
   const [anchor, setAnchor] = useState(first);
@@ -63,19 +67,19 @@ export function Planner({ items, onCreate: create, start }: { items: Item[]; onC
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="outline" size="icon" aria-label={t("planning.previous")} title={t("planning.previous")} onClick={() => shift(-1)}>
+        <Button data-no-export variant="outline" size="icon" aria-label={t("planning.previous")} title={t("planning.previous")} onClick={() => shift(-1)}>
           <ChevronLeft />
         </Button>
-        <Button variant="outline" onClick={() => setAnchor(first())}>
+        <Button data-no-export variant="outline" onClick={() => setAnchor(first())}>
           {t("planning.today")}
         </Button>
-        <Button variant="outline" size="icon" aria-label={t("planning.next")} title={t("planning.next")} onClick={() => shift(1)}>
+        <Button data-no-export variant="outline" size="icon" aria-label={t("planning.next")} title={t("planning.next")} onClick={() => shift(1)}>
           <ChevronRight />
         </Button>
         <h2 aria-live="polite" className="ml-2 text-lg font-semibold first-letter:uppercase">
           {title}
         </h2>
-        <div role="group" aria-label={t("planning.view")} className="ml-auto flex rounded-md border p-0.5">
+        <div data-no-export role="group" aria-label={t("planning.view")} className="ml-auto flex rounded-md border p-0.5">
           {VIEWS.map((v) => (
             <button
               key={v}
@@ -118,14 +122,14 @@ export function Planner({ items, onCreate: create, start }: { items: Item[]; onC
           )}
         </div>
       )}
-      {view === "month" && <MonthView anchor={anchor} items={items} onCreate={onCreate} picked={picked} onPick={setPicked} start={start} />}
-      {view === "week" && <TimeView days={week} items={items} onCreate={onCreate} start={start} />}
-      {view === "day" && <TimeView days={[anchor]} items={items} onCreate={onCreate} start={start} />}
+      {view === "month" && <MonthView anchor={anchor} items={items} onCreate={onCreate} picked={picked} onPick={setPicked} period={period} />}
+      {view === "week" && <TimeView days={week} items={items} onCreate={onCreate} period={period} />}
+      {view === "day" && <TimeView days={[anchor]} items={items} onCreate={onCreate} period={period} />}
       {view === "year" && (
         <YearView
           anchor={anchor}
           items={items}
-          start={start}
+          period={period}
           onPick={(d) => {
             setAnchor(d);
             setView("day");

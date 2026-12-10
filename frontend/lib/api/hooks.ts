@@ -101,10 +101,10 @@ export const useProjects = (archived: boolean) =>
 export const useProject = (id: number) =>
   useQuery({ queryKey: [...keys.projects, id], queryFn: () => api<Project>(`/projects/${id}`), enabled: id > 0, retry: false });
 
-/** A shared project's first day: the earliest date its forms take. None for a personal project. */
-export function useProjectStart(id: number | null) {
+/** A shared project's days: the dates its forms take. None for a personal project. */
+export function useProjectPeriod(id: number | null) {
   const { data } = useProject(id ?? 0);
-  return data && !data.personal ? data.start_date : undefined;
+  return data && !data.personal ? { min: data.start_date, max: data.end_date ?? undefined } : {};
 }
 
 export const useMembers = (id: number) =>
@@ -139,7 +139,7 @@ export function useProjectMutation<V>(fn: (v: V) => Promise<unknown>, scope?: { 
 }
 
 export const projectApi = {
-  update: ({ id, ...b }: { id: number; name: string; description: string; start_date: string }) =>
+  update: ({ id, ...b }: { id: number; name: string; description: string; start_date: string; end_date: string | null }) =>
     api<Project>(`/projects/${id}`, { method: "PATCH", body: b }),
   archive: (id: number) => api<Project>(`/projects/${id}/archive`, { method: "POST" }),
   unarchive: (id: number) => api<Project>(`/projects/${id}/unarchive`, { method: "POST" }),

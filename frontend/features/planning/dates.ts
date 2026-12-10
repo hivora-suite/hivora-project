@@ -2,6 +2,9 @@
 
 export const iso = (d: Date) => d.toLocaleDateString("en-CA");
 export const parse = (day: string) => new Date(`${day}T00:00`);
+/** A shared project's days (D42, D44): from its start, to its end if set. */
+export type Period = { start: string; end: string | null };
+export const outside = (p: Period | undefined, day: string) => !!p && (day < p.start || (!!p.end && day > p.end));
 export const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 /** Monday of the week of `d`. */
 export const weekStart = (d: Date) => addDays(d, -((d.getDay() + 6) % 7));

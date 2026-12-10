@@ -6,11 +6,9 @@
 
 Comptes, rôles, projets, Kanban, cartes (dates, checklist, étiquettes, membres, historique), commentaires.
 
-Planning (D36, migrations 0010-0012) : vues jour, semaine, mois, année ; cartes et événements (heures ou journée), créés en glissant ou sur des jours choisis (Ctrl + clic) ; « Mon planning » : mes cartes et événements privés.
+Planning (D36, migrations 0010-0012) : vues jour, semaine, mois, année ; cartes et événements (heures ou journée), créés en glissant ou sur des jours choisis (Ctrl + clic) ; « Mon planning ».
 
-WBS et Gantt (D41, 0017) : heures par personne ; jalons, dépendances.
-
-Date de début du projet (D42, 0018) : réglée dans les paramètres ; le Gantt commence ce jour-là et descend jusqu'en bas de la page ; le Planning grise les jours d'avant ; cartes, lignes et événements refusent une date antérieure.
+WBS et Gantt (D41, 0017) : heures, jalons, dépendances. Début et fin (D42, D44). Export (D43).
 
 Kanban : « Mon kanban » (D37, 0013-0014), Valider (D38, 0015-0016), « Ajouter au Kanban » depuis le planning (D39).
 

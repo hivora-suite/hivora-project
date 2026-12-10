@@ -21,7 +21,7 @@ function Settings({ project }: { project: Project }) {
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    update.mutate({ id: project.id, name: String(f.get("name")), description: String(f.get("description")), start_date: String(f.get("start_date")) });
+    update.mutate({ id: project.id, name: String(f.get("name")), description: String(f.get("description")), start_date: String(f.get("start_date")), end_date: String(f.get("end_date")) || null });
   };
   return (
     <>
@@ -42,7 +42,7 @@ function Settings({ project }: { project: Project }) {
       />
       <Card className="max-w-xl">
         <CardContent className="pt-5">
-          <form key={`${project.name}|${project.description}|${project.start_date}`} className="grid gap-5" onSubmit={submit}>
+          <form key={`${project.name}|${project.description}|${project.start_date}|${project.end_date}`} className="grid gap-5" onSubmit={submit}>
             <fieldset disabled={project.archived} className="grid gap-5">
               <div className="grid gap-1.5">
                 <Label htmlFor="name">{t("projects.name")}</Label>
@@ -57,6 +57,18 @@ function Settings({ project }: { project: Project }) {
                 <Input id="start_date" name="start_date" type="date" defaultValue={project.start_date} required className="max-w-48" aria-describedby="start_date-hint" />
                 <p id="start_date-hint" className="text-xs text-muted-foreground">
                   {t("projects.startDateHint")}
+                </p>
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="end_date">{t("projects.endDate")}</Label>
+                <div className="flex gap-2">
+                  <Input id="end_date" name="end_date" type="date" defaultValue={project.end_date ?? ""} className="max-w-48" aria-describedby="end_date-hint" />
+                  <Button type="button" variant="ghost" onClick={(e) => ((e.currentTarget.form!.elements.namedItem("end_date") as HTMLInputElement).value = "")}>
+                    {t("projects.clearEnd")}
+                  </Button>
+                </div>
+                <p id="end_date-hint" className="text-xs text-muted-foreground">
+                  {t("projects.endDateHint")}
                 </p>
               </div>
             </fieldset>

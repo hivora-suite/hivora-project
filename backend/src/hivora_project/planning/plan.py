@@ -14,7 +14,7 @@ from hivora_project.member.access import Actor, is_member
 from hivora_project.member.models import ProjectRole, User
 from hivora_project.planning.models import PlanEffort, PlanItem, PlanLink, PlanPerson, PlanSetting
 from hivora_project.project.models import Project
-from hivora_project.project.service import check_start, open_project
+from hivora_project.project.service import check_period, open_project
 
 HOURS_PER_DAY = 7.0
 
@@ -99,7 +99,7 @@ class PlanService:
         end_date: date | None,
     ) -> int:
         async with self.sessions() as session, session.begin():
-            check_start(await _writable(session, actor, project_id), start_date, end_date)
+            check_period(await _writable(session, actor, project_id), start_date, end_date)
             parent = await _item(session, project_id, parent_id) if parent_id else None
             if (
                 (kind == "phase" and parent)
@@ -132,7 +132,7 @@ class PlanService:
         async with self.sessions() as session, session.begin():
             project = await _writable(session, actor, project_id)
             item = await _item(session, project_id, item_id)
-            check_start(project, changes.get("start_date"), changes.get("end_date"))
+            check_period(project, changes.get("start_date"), changes.get("end_date"))
             position = changes.pop("position", None)
             for field, value in changes.items():
                 setattr(item, field, value)

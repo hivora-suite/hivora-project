@@ -16,8 +16,9 @@ class Project(Base):
     description: Mapped[str] = mapped_column(Text, default="")
     created_by: Mapped[int | None] = mapped_column(ForeignKey("user.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(UTCDateTime)
-    # Nothing of a shared project is dated before it (Gantt, Planning, WBS, cards).
+    # Nothing of a shared project is dated outside them (Gantt, Planning, WBS, cards).
     start_date: Mapped[date] = mapped_column(Date)
+    end_date: Mapped[date | None] = mapped_column(Date)  # none: the project has no set end
     archived_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     # Set on an account's personal project (My kanban): only that account opens it, admins included.
     owner_id: Mapped[int | None] = mapped_column(

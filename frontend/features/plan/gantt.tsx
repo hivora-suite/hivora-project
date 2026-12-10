@@ -55,13 +55,15 @@ function rounded(points: [number, number][]): string {
     const outY = cy + Math.sign(ny - cy) * r;
     d += ` L${inX},${inY} Q${cx},${cy} ${outX},${outY}`;
   }
+  const [px, py] = points.at(-2)!;
   const [lx, ly] = points.at(-1)!;
-  return `${d} L${lx - 2},${ly}`; // the arrowhead ends on the bar
+  return `${d} L${lx - Math.sign(lx - px) * 2},${ly - Math.sign(ly - py) * 2}`; // the arrowhead ends on the bar
 }
 
 /** A project's Gantt chart (D41): the WBS's phases and steps, never their hours, with
- *  milestones and finish-to-start dependencies; moving a line pushes the lines after it. */
-export function Gantt({ project }: { project: Project }) {
+ *  milestones and finish-to-start dependencies; moving a line pushes the lines after it.
+ *  `still`: whole, without inner scroll, its toolbar left out of exports (D43). */
+export function Gantt({ project, still }: { project: Project; still?: boolean }) {
   const { t, lang, errorMessage } = useI18n();
   const ask = useAsk();
   const id = project.id;
@@ -83,14 +85,17 @@ export function Gantt({ project }: { project: Project }) {
   const today = iso(new Date());
   const W = ZOOMS[zoom];
 
-  // The period: from the project start (or a line dated before it) to every date of the plan and today, with room after.
+  // The period: from the project start to its end (D44), stretched to show a line dated outside;
+  // without an end, to every date of the plan and today, with room after.
   const start = project.start_date;
+  const end = project.end_date ?? null;
   const dates = (plan?.items ?? []).flatMap((i) => [i.start_date, i.end_date]).filter((d): d is string => !!d);
   const lo = [start, ...dates].sort()[0];
-  const hi = [today, ...dates].sort().at(-1)!;
+  const hi = [end ?? today, ...dates].sort().at(-1)!;
   const first = parse(lo);
-  const early = (s: Span | null) => !!s && s.from < start;
-  const count = Math.max(zoom === "month" ? 365 : zoom === "week" ? 140 : 70, diff(first, hi) + (zoom === "month" ? 90 : 35));
+  const outsideOf = (s: Span | null) => (!s ? null : s.from < start ? t("gantt.beforeStart") : end && s.to > end ? t("gantt.afterEnd") : null);
+  const flag = (s: Span | null) => (outsideOf(s) ? ` · ${outsideOf(s)}` : "");
+  const count = end ? diff(first, hi) + 1 : Math.max(zoom === "month" ? 365 : zoom === "week" ? 140 : 70, diff(first, hi) + (zoom === "month" ? 90 : 35));
   const width = count * W;
   const x = (day: string) => diff(first, day) * W;
 
@@ -100,15 +105,30 @@ export function Gantt({ project }: { project: Project }) {
   const loaded = !!plan;
   // eslint-disable-next-line react-hooks/exhaustive-deps -- once loaded, and when the scale changes
   useEffect(scrollToToday, [zoom, loaded]);
-  // The chart reaches the bottom of the window, as the window resizes.
+  // The chart fills the screen down to its bottom, the page itself never scrolls; again when the window or anything above changes size.
   const [height, setHeight] = useState<number>();
   const filled = !!plan?.items.length;
   useEffect(() => {
-    const fit = () => scroller.current && setHeight(Math.max(320, window.innerHeight - scroller.current.getBoundingClientRect().top - window.scrollY - 24));
+    const fit = () => {
+      const el = scroller.current;
+      const wrap = el?.parentElement;
+      const main = el?.closest("main");
+      if (!el || !wrap || !main) return;
+      // Whatever the page shows under the chart: the legend, the wrapper's margin, the page's padding.
+      const below =
+        wrap.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom + parseFloat(getComputedStyle(wrap).marginBottom) + parseFloat(getComputedStyle(main).paddingBottom);
+      setHeight(Math.max(320, Math.floor(window.innerHeight - el.getBoundingClientRect().top - window.scrollY - below)));
+    };
+    if (still) return;
     fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(document.body);
     window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
-  }, [loaded, filled]);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", fit);
+    };
+  }, [loaded, filled, still]);
 
   if (!plan) return error ? <Alert tone="danger">{errorMessage(error)}</Alert> : null;
 
@@ -207,7 +227,7 @@ export function Gantt({ project }: { project: Project }) {
 
   const newMilestone = async () => {
     const title = await ask({ title: t("gantt.newMilestone"), action: t("wbs.add"), field: { label: t("wbs.title"), max: 200 } });
-    if (title) addItem.mutate({ id, kind: "milestone", title, start_date: today < start ? start : today });
+    if (title) addItem.mutate({ id, kind: "milestone", title, start_date: today < start ? start : end && today > end ? end : today });
   };
   const removeLink = async (a: PlanItem, b: PlanItem) => {
     if ((await ask({ title: t("gantt.unlink", { from: a.title, to: b.title }), action: t("common.delete"), danger: true })) !== null) unlink.mutate({ id, from_id: a.id, to_id: b.id });
@@ -256,8 +276,16 @@ export function Gantt({ project }: { project: Project }) {
     const y2 = (at.get(l.to_id)! + 0.5) * ROW;
     const down = y2 >= y1 ? 1 : -1;
     const edge = a.item.kind === "milestone" ? 9 : 14; // half the bar's height
+    const bEdge = b.item.kind === "milestone" ? 9 : 14;
+    const bEnd = b.item.kind === "milestone" ? x2 + 18 : x(b.span.to) + W;
+    // Lines too close for a bend (one ends the 25th, the next starts the 26th): out of the first,
+    // then straight down into the top of the next, near its start, or its middle when short.
+    let drop = Math.max(x1 + 8, x2 + 4);
+    if (drop > bEnd - 3) drop = (x2 + bEnd) / 2;
     let points: [number, number][];
     if (x2 >= x1 + 18) points = [[x1, y1], [x1 + 9, y1], [x1 + 9, y2], [x2, y2]];
+    else if (drop >= x1 + 2) points = [[x1, y1], [drop, y1], [drop, y2 - down * bEdge]];
+    else if (drop >= x1 - 2) points = [[drop, y1 + down * edge], [drop, y2 - down * bEdge]];
     else if (x2 >= aStart + 16) {
       const from = Math.max(aStart + 8, Math.min(x1 - 8, x2 - 12));
       points = [[from, y1 + down * edge], [from, y2], [x2, y2]];
@@ -274,7 +302,7 @@ export function Gantt({ project }: { project: Project }) {
   return (
     <div className="mb-8 grid gap-5">
       {failure && <Alert tone="danger">{errorMessage(failure)}</Alert>}
-      <div className="flex flex-wrap items-center gap-3">
+      <div data-no-export className="flex flex-wrap items-center gap-3">
         <Button variant="outline" onClick={scrollToToday}>
           {t("planning.today")}
         </Button>
@@ -316,7 +344,7 @@ export function Gantt({ project }: { project: Project }) {
           </Button>
         </Card>
       ) : (
-        <div ref={scroller} className="surface relative overflow-auto rounded-xl border" style={{ height }}>
+        <div ref={scroller} className={cn("surface relative rounded-xl border", !still && "overflow-auto")} style={still ? undefined : { height }}>
           <div className="relative flex min-h-full select-none flex-col" style={{ width: LABEL + width }}>
             {/* Header: sticky on top, its corner sticky on both axes. */}
             <div className="sticky top-0 z-30 flex border-b bg-card">
@@ -345,7 +373,7 @@ export function Gantt({ project }: { project: Project }) {
                     </div>
                   );
                 })}
-                {today >= lo && <div aria-hidden className="absolute bottom-0 h-2 w-2 -translate-x-1/2 rotate-45 bg-primary" style={{ left: x(today) + W / 2, bottom: -4 }} />}
+                {today >= lo && today <= hi && <div aria-hidden className="absolute bottom-0 h-2 w-2 -translate-x-1/2 rotate-45 bg-primary" style={{ left: x(today) + W / 2, bottom: -4 }} />}
               </div>
             </div>
 
@@ -406,12 +434,19 @@ export function Gantt({ project }: { project: Project }) {
                     style={{ width: x(start), background: "repeating-linear-gradient(135deg, color-mix(in oklch, var(--muted) 80%, transparent) 0 6px, transparent 6px 12px)" }}
                   />
                 )}
+                {end && hi > end && (
+                  <div
+                    title={t("gantt.afterEnd")}
+                    className="absolute inset-y-0 right-0 border-l-2 border-dashed border-danger/50"
+                    style={{ left: x(end) + W, background: "repeating-linear-gradient(135deg, color-mix(in oklch, var(--muted) 80%, transparent) 0 6px, transparent 6px 12px)" }}
+                  />
+                )}
                 {zoom !== "month" &&
                   days.map((d, i) =>
                     d.getDay() === 6 ? <div key={i} aria-hidden className="pointer-events-none absolute inset-y-0 bg-muted/60" style={{ left: i * W, width: 2 * W }} /> : null,
                   )}
                 {zoom === "month" && bottom.map((g) => <div key={g.key} aria-hidden className="pointer-events-none absolute inset-y-0 border-l border-border/70" style={{ left: g.start * W }} />)}
-                {today >= lo && <div aria-hidden className="pointer-events-none absolute inset-y-0 z-10 w-0.5 bg-primary/70" style={{ left: x(today) + W / 2 - 1 }} />}
+                {today >= lo && today <= hi && <div aria-hidden className="pointer-events-none absolute inset-y-0 z-10 w-0.5 bg-primary/70" style={{ left: x(today) + W / 2 - 1 }} />}
 
                 {rows.map((r, i) => {
                   const s = r.span;
@@ -443,14 +478,14 @@ export function Gantt({ project }: { project: Project }) {
                       {r.item.kind === "step" && s && (
                         <div
                           {...common}
-                          aria-label={`${r.number} ${r.item.title} · ${s.from} → ${s.to}${early(s) ? ` · ${t("gantt.beforeStart")}` : ""}`}
-                          title={`${r.item.title} · ${s.from} → ${s.to}${early(s) ? ` · ${t("gantt.beforeStart")}` : ""}`}
+                          aria-label={`${r.number} ${r.item.title} · ${s.from} → ${s.to}${flag(s)}`}
+                          title={`${r.item.title} · ${s.from} → ${s.to}${flag(s)}`}
                           onPointerDown={(e) => down(e, r.item, "move")}
                           className={cn(
                             "group/bar absolute top-[8px] flex h-7 items-center rounded-md text-xs font-medium shadow-sm outline-none ring-offset-1 transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring",
                             canEdit && (grab.current?.id === r.item.id ? "cursor-grabbing" : "cursor-grab"),
                             busy && "animate-pulse",
-                            early(s) && "ring-2 ring-danger",
+                            !!outsideOf(s) && "ring-2 ring-danger",
                           )}
                           style={{
                             left: x(s.from),
@@ -484,10 +519,10 @@ export function Gantt({ project }: { project: Project }) {
                         <>
                           <div
                             {...common}
-                            aria-label={`${t("gantt.milestone")} ${r.item.title} · ${s.from}${early(s) ? ` · ${t("gantt.beforeStart")}` : ""}`}
-                            title={`${r.item.title} · ${s.from}${early(s) ? ` · ${t("gantt.beforeStart")}` : ""}`}
+                            aria-label={`${t("gantt.milestone")} ${r.item.title} · ${s.from}${flag(s)}`}
+                            title={`${r.item.title} · ${s.from}${flag(s)}`}
                             onPointerDown={(e) => down(e, r.item, "move")}
-                            className={cn("group/bar absolute top-[13px] size-[18px] rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring", canEdit && "cursor-grab", busy && "animate-pulse", early(s) && "ring-2 ring-danger")}
+                            className={cn("group/bar absolute top-[13px] size-[18px] rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring", canEdit && "cursor-grab", busy && "animate-pulse", !!outsideOf(s) && "ring-2 ring-danger")}
                             style={{ left: x(s.from) + W / 2 - 9 }}
                           >
                             <span className="absolute inset-[2px] rotate-45 rounded-[3px] shadow-sm" style={{ background: r.color }} />
@@ -600,7 +635,7 @@ function LineDialog({ plan, project, item, canEdit, onClose }: { plan: Plan; pro
         {milestone ? (
           <div className="grid gap-1.5">
             <Label htmlFor="line-start">{t("gantt.date")}</Label>
-            <Input id="line-start" type="date" min={project.start_date} key={item.start_date} defaultValue={item.start_date ?? ""} disabled={!canEdit} onChange={(e) => e.currentTarget.value && setDates({ start_date: e.currentTarget.value })} />
+            <Input id="line-start" type="date" min={project.start_date} max={project.end_date ?? undefined} key={item.start_date} defaultValue={item.start_date ?? ""} disabled={!canEdit} onChange={(e) => e.currentTarget.value && setDates({ start_date: e.currentTarget.value })} />
           </div>
         ) : (
           <form
@@ -616,11 +651,11 @@ function LineDialog({ plan, project, item, canEdit, onClose }: { plan: Plan; pro
           >
             <div className="grid gap-1.5">
               <Label htmlFor="line-start">{t("planning.start")}</Label>
-              <Input id="line-start" name="start" type="date" min={project.start_date} defaultValue={item.start_date ?? ""} disabled={!canEdit} />
+              <Input id="line-start" name="start" type="date" min={project.start_date} max={project.end_date ?? undefined} defaultValue={item.start_date ?? ""} disabled={!canEdit} />
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="line-end">{t("planning.end")}</Label>
-              <Input id="line-end" name="end" type="date" min={project.start_date} defaultValue={item.end_date ?? ""} disabled={!canEdit} />
+              <Input id="line-end" name="end" type="date" min={project.start_date} max={project.end_date ?? undefined} defaultValue={item.end_date ?? ""} disabled={!canEdit} />
             </div>
             {canEdit && item.start_date && (
               <button

@@ -144,3 +144,32 @@ def test_nothing_is_dated_before_the_project_start(client: TestClient) -> None:
     add(
         client, f"{route}/plan", headers, kind="milestone", title="On time", start_date="2030-03-01"
     )
+
+
+def test_nothing_is_dated_after_the_project_end(client: TestClient) -> None:
+    project_id, _, _ = setup_project(client)
+    headers = sign_in(client, "alice")
+    route = f"{P}/{project_id}"
+    assert client.get(route).json()["end_date"] is None
+    period = {"start_date": "2030-03-01", "end_date": "2030-06-30"}
+    assert client.patch(route, json=period, headers=headers).json()["end_date"] == "2030-06-30"
+    backwards = client.patch(route, json={"end_date": "2030-02-01"}, headers=headers)
+    assert (backwards.status_code, error(backwards)) == (422, "project_period")
+
+    late = {"kind": "milestone", "title": "x", "start_date": "2030-07-01"}
+    task = new_task(client, project_id, headers, "a")
+    for response in (
+        client.post(f"{route}/plan/items", json=late, headers=headers),
+        client.post(
+            f"{route}/events",
+            json={"title": "x", "start_date": "2030-06-30", "end_date": "2030-07-01"},
+            headers=headers,
+        ),
+        client.patch(f"{route}/tasks/{task}", json={"due_date": "2030-07-01"}, headers=headers),
+    ):
+        assert (response.status_code, error(response)) == (422, "after_project_end")
+    add(client, f"{route}/plan", headers, kind="milestone", title="Last", start_date="2030-06-30")
+    # Renaming keeps the period; null clears the end only.
+    kept = client.patch(route, json={"name": "Site", "end_date": None}, headers=headers).json()
+    assert (kept["start_date"], kept["end_date"]) == ("2030-03-01", None)
+    add(client, f"{route}/plan", headers, kind="milestone", title="Later", start_date="2031-01-01")

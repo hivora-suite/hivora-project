@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- Date de fin du projet, facultative, dans ses paramètres : le Gantt s'arrête ce jour-là, le Planning grise les jours d'après et rien ne peut plus être daté après. Ce qui l'était déjà reste, encadré en rouge dans le Gantt.
+- Onglet Export : Gantt, WBS, Kanban, Planning ou membres en aperçu, puis export en PDF (impression du navigateur, en paysage), en CSV pour Excel ou en image PNG.
 - Date de début du projet, dans ses paramètres (par défaut, le jour de sa création) : le Gantt commence ce jour-là et occupe la page jusqu'en bas ; le Planning s'ouvre sur ce jour si le projet n'a pas commencé et grise les jours d'avant ; rien ne peut plus être daté avant. Ce qui l'était déjà reste, encadré en rouge dans le Gantt.
 - WBS et Gantt : deux nouveaux onglets de chaque projet, indépendants du Kanban. Le WBS range les phases et les étapes avec leur fréquence, les heures de chaque personne (membre du projet ou nom libre), les hypothèses et les totaux en heures et en jours. Le Gantt reprend ces étapes, sans les heures : dates à la souris ou au clavier, jalons, dépendances fléchées qui poussent les étapes suivantes.
 - Valider ou dévalider une tâche : un statut, la carte ne bouge pas ; la poser dans Terminé la valide ; noté dans son journal.

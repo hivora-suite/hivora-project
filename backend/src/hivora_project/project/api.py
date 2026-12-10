@@ -27,6 +27,7 @@ class ProjectOut(BaseModel):
     personal: bool = Field(description="The account's own project (My kanban), seen only by it")
     created_at: datetime
     start_date: date = Field(description="Nothing of the project is dated before it")
+    end_date: date | None = Field(description="Nothing of the project is dated after it")
 
 
 class ProjectCreateIn(BaseModel):
@@ -34,12 +35,14 @@ class ProjectCreateIn(BaseModel):
     description: Description = ""
     language: Literal["fr", "en"] = "fr"  # of the default columns
     start_date: date | None = Field(None, description="Today when left out")
+    end_date: date | None = None
 
 
 class ProjectUpdateIn(BaseModel):
     name: Name | None = None
     description: Description | None = None
     start_date: date | None = None
+    end_date: date | None = Field(None, description="null clears it")
 
 
 class MemberOut(BaseModel):
@@ -73,6 +76,7 @@ def project_out(view: ProjectView) -> ProjectOut:
         personal=project.owner_id is not None,
         created_at=project.created_at,
         start_date=project.start_date,
+        end_date=project.end_date,
     )
 
 
@@ -89,7 +93,12 @@ async def list_projects(
 async def create_project(body: ProjectCreateIn, principal: Member, rt: RuntimeDep) -> ProjectOut:
     return project_out(
         await rt.projects.create(
-            actor(principal), body.name, body.description, body.language, body.start_date
+            actor(principal),
+            body.name,
+            body.description,
+            body.language,
+            body.start_date,
+            body.end_date,
         )
     )
 
@@ -103,13 +112,10 @@ async def get_project(project_id: int, principal: Member, rt: RuntimeDep) -> Pro
 async def update_project(
     project_id: int, body: ProjectUpdateIn, principal: Member, rt: RuntimeDep
 ) -> ProjectOut:
-    view = await rt.projects.update(
-        actor(principal),
-        project_id,
-        name=body.name,
-        description=body.description,
-        start_date=body.start_date,
-    )
+    # Fields left out, or null where null means nothing (all but the end), stay as they are.
+    sent = body.model_dump(exclude_unset=True)
+    changes = {k: v for k, v in sent.items() if v is not None or k == "end_date"}
+    view = await rt.projects.update(actor(principal), project_id, changes)
     return project_out(view)
 
 

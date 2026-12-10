@@ -20,7 +20,7 @@ Modèle conceptuel. Le schéma réel vit dans les migrations Alembic, à partir 
 |---|---|
 | `user` | identifiant, nom d'utilisateur, empreinte du mot de passe, rôle d'instance, désactivé, mot de passe à changer, secret TOTP chiffré, TOTP actif, empreintes des codes de secours |
 | `session` | identifiant, utilisateur, empreinte du jeton, jeton CSRF, création, expiration |
-| `project` | identifiant, nom, description, date de début (D42), créateur, création, archivage (réversible), propriétaire (projet personnel de Mon kanban, sinon vide) |
+| `project` | identifiant, nom, description, dates de début (D42) et de fin facultative (D44), créateur, création, archivage (réversible), propriétaire (projet personnel de Mon kanban, sinon vide) |
 | `project_member` | projet, utilisateur, rôle de projet |
 | `project_pin` | projet, utilisateur : projets épinglés dans le menu du compte |
 | `task_placement` | compte, carte d'un projet, colonne perso, position : mon classement dans Mon kanban, sans toucher la carte |

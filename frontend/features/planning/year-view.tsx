@@ -3,11 +3,11 @@
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-import { iso, monthDays } from "./dates";
+import { iso, monthDays, outside, type Period } from "./dates";
 import { onDay, type Item } from "./items";
 
 /** Twelve small months; a day with something on it has a dot, and opens in the day view. */
-export function YearView({ anchor, items, onPick, start = "" }: { anchor: Date; items: Item[]; onPick: (day: Date) => void; start?: string }) {
+export function YearView({ anchor, items, onPick, period }: { anchor: Date; items: Item[]; onPick: (day: Date) => void; period?: Period }) {
   const { t, lang } = useI18n();
   const today = iso(new Date());
   return (
@@ -26,7 +26,7 @@ export function YearView({ anchor, items, onPick, start = "" }: { anchor: Date; 
                   type="button"
                   onClick={() => onPick(d)}
                   aria-label={busy ? t("planning.dayBusy", { day: d.toLocaleDateString(lang, { dateStyle: "full" }), count: busy }) : d.toLocaleDateString(lang, { dateStyle: "full" })}
-                  className={cn("relative grid aspect-square place-items-center rounded transition-colors hover:bg-muted", day < start && "text-muted-foreground/50", day === today && "bg-primary font-semibold text-primary-foreground hover:bg-primary")}
+                  className={cn("relative grid aspect-square place-items-center rounded transition-colors hover:bg-muted", outside(period, day) && "text-muted-foreground/50", day === today && "bg-primary font-semibold text-primary-foreground hover:bg-primary")}
                 >
                   {d.getDate()}
                   {busy > 0 && <span aria-hidden className={cn("absolute bottom-0.5 size-1 rounded-full", day === today ? "bg-primary-foreground" : "bg-primary")} />}
