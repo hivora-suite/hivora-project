@@ -31,6 +31,7 @@
 | Créer, modifier, supprimer un événement du calendrier | Oui | Oui | Non |
 | Voir le WBS et le Gantt | Oui | Oui | Oui |
 | Modifier le WBS et le Gantt (lignes, personnes, heures, dates, jalons, dépendances) | Oui | Oui | Non |
+| Voir et modifier le Budget, exporter le devis (D45) | Oui | Non | Non |
 | Exporter le Gantt, le WBS, le Kanban, le Planning, les membres (PDF, CSV, PNG) | Oui | Oui | Oui |
 
 Un événement personnel (Mon planning) et le projet personnel (Tâches perso de Mon kanban) ne sont visibles et modifiables que par leur propriétaire, administrateurs compris. Le projet personnel n'a ni membres, ni épingle, ni archivage, ni suppression ; il part avec le compte.

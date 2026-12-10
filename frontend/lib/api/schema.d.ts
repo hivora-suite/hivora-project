@@ -160,6 +160,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/company": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Company */
+        get: operations["get_company_api_v1_company_get"];
+        /** Set Company */
+        put: operations["set_company_api_v1_company_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/board": {
         parameters: {
             query?: never;
@@ -317,6 +335,76 @@ export interface paths {
         /** Board */
         get: operations["board_api_v1_projects__project_id__board_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/budget": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Budget */
+        get: operations["get_budget_api_v1_projects__project_id__budget_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Setting */
+        patch: operations["update_setting_api_v1_projects__project_id__budget_patch"];
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/budget/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Line */
+        post: operations["add_line_api_v1_projects__project_id__budget_lines_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/budget/lines/{line_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Line */
+        delete: operations["delete_line_api_v1_projects__project_id__budget_lines__line_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Line */
+        patch: operations["update_line_api_v1_projects__project_id__budget_lines__line_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/budget/rates/{person_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Rate */
+        put: operations["set_rate_api_v1_projects__project_id__budget_rates__person_id__put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -937,6 +1025,16 @@ export interface components {
             /** Tasks */
             tasks: components["schemas"]["TaskOut"][];
         };
+        /** BudgetOut */
+        BudgetOut: {
+            /** Lines */
+            lines: components["schemas"]["LineOut"][];
+            /** Rates */
+            rates: {
+                [key: string]: number;
+            };
+            setting: components["schemas"]["SettingFields"];
+        };
         /** CandidateOut */
         CandidateOut: {
             /** Id */
@@ -1008,6 +1106,26 @@ export interface components {
             edited: boolean;
             /** Id */
             id: number;
+        };
+        /** CompanyIO */
+        CompanyIO: {
+            /**
+             * Address
+             * @default
+             */
+            address: string;
+            /**
+             * Legal
+             * @default
+             */
+            legal: string;
+            /** Logo */
+            logo?: string | null;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
         };
         /** CreatedOut */
         CreatedOut: {
@@ -1154,6 +1272,97 @@ export interface components {
             start_date: string | null;
             /** Title */
             title: string;
+        };
+        /** LineIn */
+        LineIn: {
+            /**
+             * Cadence
+             * @default once
+             * @enum {string}
+             */
+            cadence: "once" | "month" | "year";
+            /**
+             * Category
+             * @default
+             */
+            category: string;
+            /**
+             * Included
+             * @default true
+             */
+            included: boolean;
+            /** Label */
+            label: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /**
+             * Quantity
+             * @default 1
+             */
+            quantity: number;
+            /**
+             * Unit Price
+             * @default 0
+             */
+            unit_price: number;
+        };
+        /** LineOut */
+        LineOut: {
+            /**
+             * Cadence
+             * @default once
+             * @enum {string}
+             */
+            cadence: "once" | "month" | "year";
+            /**
+             * Category
+             * @default
+             */
+            category: string;
+            /** Id */
+            id: number;
+            /**
+             * Included
+             * @default true
+             */
+            included: boolean;
+            /** Label */
+            label: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /**
+             * Quantity
+             * @default 1
+             */
+            quantity: number;
+            /**
+             * Unit Price
+             * @default 0
+             */
+            unit_price: number;
+        };
+        /** LineUpdateIn */
+        LineUpdateIn: {
+            /** Cadence */
+            cadence?: ("once" | "month" | "year") | null;
+            /** Category */
+            category?: string | null;
+            /** Included */
+            included?: boolean | null;
+            /** Label */
+            label?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Quantity */
+            quantity?: number | null;
+            /** Unit Price */
+            unit_price?: number | null;
         };
         /** LinkIn */
         LinkIn: {
@@ -1401,6 +1610,11 @@ export interface components {
             /** Start Date */
             start_date?: string | null;
         };
+        /** RateIn */
+        RateIn: {
+            /** Rate */
+            rate: number | null;
+        };
         /** RecoveryCodesOut */
         RecoveryCodesOut: {
             /** Recovery Codes */
@@ -1440,10 +1654,26 @@ export interface components {
             /** User Agent */
             user_agent: string | null;
         };
-        /** SettingIn */
-        SettingIn: {
-            /** Hours Per Day */
-            hours_per_day: number;
+        /** SettingFields */
+        SettingFields: {
+            /** Ceiling */
+            ceiling: number | null;
+            /** Client */
+            client: string;
+            /** Contingency */
+            contingency: number;
+            /** Currency */
+            currency: string;
+            /** Default Rate */
+            default_rate: number;
+            /** Quote Number */
+            quote_number: string;
+            /** Terms */
+            terms: string;
+            /** Validity Days */
+            validity_days: number;
+            /** Vat */
+            vat: number;
         };
         /** TaskCreateIn */
         TaskCreateIn: {
@@ -1593,6 +1823,30 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /**
+         * SettingIn
+         * @description Only the fields sent change; ``ceiling: null`` removes the ceiling.
+         */
+        hivora_project__budget__api__SettingIn: {
+            /** Ceiling */
+            ceiling?: number | null;
+            /** Client */
+            client?: string | null;
+            /** Contingency */
+            contingency?: number | null;
+            /** Currency */
+            currency?: string | null;
+            /** Default Rate */
+            default_rate?: number | null;
+            /** Quote Number */
+            quote_number?: string | null;
+            /** Terms */
+            terms?: string | null;
+            /** Validity Days */
+            validity_days?: number | null;
+            /** Vat */
+            vat?: number | null;
+        };
         /** ItemUpdateIn */
         hivora_project__planning__plan_api__ItemUpdateIn: {
             /** End Date */
@@ -1607,6 +1861,11 @@ export interface components {
             start_date?: string | null;
             /** Title */
             title?: string | null;
+        };
+        /** SettingIn */
+        hivora_project__planning__plan_api__SettingIn: {
+            /** Hours Per Day */
+            hours_per_day: number;
         };
         /** ItemUpdateIn */
         hivora_project__task__api__ItemUpdateIn: {
@@ -1855,6 +2114,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TotpEnrollOut"];
+                };
+            };
+        };
+    };
+    get_company_api_v1_company_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyIO"];
+                };
+            };
+        };
+    };
+    set_company_api_v1_company_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompanyIO"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -2267,6 +2577,203 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["BoardOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_budget_api_v1_projects__project_id__budget_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_setting_api_v1_projects__project_id__budget_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["hivora_project__budget__api__SettingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_line_api_v1_projects__project_id__budget_lines_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LineIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_line_api_v1_projects__project_id__budget_lines__line_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+                line_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_line_api_v1_projects__project_id__budget_lines__line_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+                line_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LineUpdateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_rate_api_v1_projects__project_id__budget_rates__person_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+                person_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -3163,7 +3670,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SettingIn"];
+                "application/json": components["schemas"]["hivora_project__planning__plan_api__SettingIn"];
             };
         };
         responses: {

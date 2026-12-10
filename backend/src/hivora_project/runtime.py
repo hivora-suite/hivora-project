@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from hivora_project.budget.service import BudgetService
 from hivora_project.core.config import Settings
 from hivora_project.core.crypto.cipher import SecretBox, load_or_create_master_key
 from hivora_project.core.db.engine import make_engine, make_sessionmaker
@@ -29,6 +30,7 @@ class Runtime:
     comments: CommentService
     events: EventService
     plan: PlanService
+    budget: BudgetService
 
     @classmethod
     def build(cls, settings: Settings) -> "Runtime":
@@ -46,7 +48,8 @@ class Runtime:
         comments = CommentService(sessions=sessions, clock=auth.clock)
         events = EventService(sessions=sessions)
         plan = PlanService(sessions=sessions)
-        return cls(settings, engine, auth, projects, tasks, comments, events, plan)
+        budget = BudgetService(sessions=sessions)
+        return cls(settings, engine, auth, projects, tasks, comments, events, plan, budget)
 
     async def start(self) -> None:
         if self.settings.access == "public" and os.environ.get(

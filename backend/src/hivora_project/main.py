@@ -8,6 +8,8 @@ from fastapi import FastAPI, Request, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from hivora_project.budget.api import company_router
+from hivora_project.budget.api import router as budget_router
 from hivora_project.core.config import Settings
 from hivora_project.member.api import router as auth_router
 from hivora_project.member.users_api import router as users_router
@@ -77,6 +79,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(comments_router, prefix=f"{API_PREFIX}/projects")
     app.include_router(events_router, prefix=f"{API_PREFIX}/projects")
     app.include_router(plan_router, prefix=f"{API_PREFIX}/projects")
+    app.include_router(budget_router, prefix=f"{API_PREFIX}/projects")
+    app.include_router(company_router, prefix=f"{API_PREFIX}/company")
     app.include_router(me_router, prefix=f"{API_PREFIX}/me")
     app.include_router(my_events_router, prefix=f"{API_PREFIX}/me")
     app.include_router(my_project_router, prefix=f"{API_PREFIX}/me")

@@ -2,6 +2,7 @@
 
 ## [Non publié]
 
+- Budget : nouvel onglet des managers. Résumé (heures, main-d'œuvre, postes, récurrent, aléas, HT, TVA, TTC, écart au plafond, par phase), Main-d'œuvre (heures du WBS × taux horaire, par défaut ou par colonne), Postes (matériel, licences, abonnements : ponctuel, mensuel ou annuel, inclus ou non), Devis en PDF ou CSV avec le nom et le logo de l'entreprise, réglés par l'administrateur dans la page Entreprise.
 - Date de fin du projet, facultative, dans ses paramètres : le Gantt s'arrête ce jour-là, le Planning grise les jours d'après et rien ne peut plus être daté après. Ce qui l'était déjà reste, encadré en rouge dans le Gantt.
 - Onglet Export : Gantt, WBS, Kanban, Planning ou membres en aperçu, puis export en PDF (impression du navigateur, en paysage), en CSV pour Excel ou en image PNG.
 - Date de début du projet, dans ses paramètres (par défaut, le jour de sa création) : le Gantt commence ce jour-là et occupe la page jusqu'en bas ; le Planning s'ouvre sur ce jour si le projet n'a pas commencé et grise les jours d'avant ; rien ne peut plus être daté avant. Ce qui l'était déjà reste, encadré en rouge dans le Gantt.

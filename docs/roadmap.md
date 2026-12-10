@@ -4,7 +4,7 @@
 
 | Version | Contenu | Critère de sortie |
 |---|---|---|
-| **V1** | Projects, Tasks (cartes avec dates, checklist, étiquettes, plusieurs membres), Kanban, calendrier (Planning, lecture des dates des cartes), Comments, Members, Roles, WBS et Gantt avec jalons et dépendances (D41), onglet Export en PDF, CSV et PNG (D43) ; connexion, sessions, CSRF, limitation des essais, TOTP ; release GitHub, documentation d'installation et `deploy/compose.yaml` | Une équipe réelle gère un projet de bout en bout |
+| **V1** | Projects, Tasks (cartes avec dates, checklist, étiquettes, plusieurs membres), Kanban, calendrier (Planning, lecture des dates des cartes), Comments, Members, Roles, WBS et Gantt avec jalons et dépendances (D41), onglet Export en PDF, CSV et PNG (D43), Budget et devis PDF (D45) ; connexion, sessions, CSRF, limitation des essais, TOTP ; release GitHub, documentation d'installation et `deploy/compose.yaml` | Une équipe réelle gère un projet de bout en bout |
 | **V1.1** | Vue liste et filtres, temps réel, Notification, Attachment | Plus de rechargement manuel ; notifications et pièces jointes disponibles |
 | **V1.2** | TimeTracking | Temps suivi sur les projets |
 | **V2** | Reporting avancé | Besoin confirmé par l'usage |

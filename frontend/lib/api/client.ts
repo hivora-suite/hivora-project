@@ -21,6 +21,10 @@ export type MyBoard = Schemas["MyBoardOut"];
 export type Plan = Schemas["PlanOut"];
 export type PlanItem = Schemas["ItemOut"];
 export type PlanPerson = Schemas["PersonOut"];
+export type Budget = Schemas["BudgetOut"];
+export type BudgetSetting = Schemas["SettingFields"];
+export type BudgetLine = Schemas["LineOut"];
+export type Company = Schemas["CompanyIO"];
 
 /** Error returned by the backend: `code` is stable and translated by the UI. */
 export class ApiError extends Error {

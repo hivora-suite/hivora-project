@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, LayoutGrid, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings, SquareKanban, Users } from "lucide-react";
+import { Building2, CalendarDays, LayoutGrid, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings, SquareKanban, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, createContext, useContext, useEffect, useState, type ReactNode } from "react";
@@ -41,6 +41,7 @@ const NAV: NavItem[] = [
   { href: "/kanban/", label: "nav.kanban", icon: SquareKanban, role: "member" },
   { href: "/planning/", label: "nav.planning", icon: CalendarDays, role: "member" },
   { href: "/users/", label: "nav.users", icon: Users, role: "admin" },
+  { href: "/company/", label: "nav.company", icon: Building2, role: "admin" },
   { href: "/settings/", label: "nav.settings", icon: Settings, role: "member" },
 ];
 

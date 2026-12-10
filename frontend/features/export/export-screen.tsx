@@ -28,6 +28,26 @@ const ITEMS: { key: Key; label: MessageKey; icon: typeof Users }[] = [
   { key: "members", label: "project.tab.members", icon: Users },
 ];
 
+/** The menu on the left of the Export and Budget tabs. */
+export function SideNav<K extends string>({ label, items, value, onChange }: { label: string; items: { key: K; label: MessageKey; icon: typeof Users }[]; value: K; onChange: (k: K) => void }) {
+  const { t } = useI18n();
+  return (
+    <nav data-no-export aria-label={label} className="grid content-start gap-1.5">
+      {items.map(({ key, label: l, icon: Icon }) => (
+        <button
+          key={key}
+          type="button"
+          aria-pressed={value === key}
+          onClick={() => onChange(key)}
+          className={cn("flex items-center gap-2.5 rounded-md border px-3 py-2 text-left text-sm shadow-sm transition-colors", value === key ? "border-primary bg-primary/10 font-medium text-foreground" : "bg-card text-muted-foreground hover:bg-muted hover:text-foreground")}
+        >
+          <Icon className="size-4" /> {t(l)}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
 /** The Export tab (D43): an element of the project, shown read-only as it will be exported, and its files. */
 export function ExportScreen({ project }: { project: Project }) {
   const { t, lang, errorMessage } = useI18n();
@@ -122,19 +142,7 @@ export function ExportScreen({ project }: { project: Project }) {
 
   return (
     <div className="mb-8 grid gap-5 md:grid-cols-[13rem_minmax(0,1fr)]">
-      <nav data-no-export aria-label={t("export.items")} className="grid content-start gap-1.5">
-        {ITEMS.map(({ key: k, label: l, icon: Icon }) => (
-          <button
-            key={k}
-            type="button"
-            aria-pressed={key === k}
-            onClick={() => setKey(k)}
-            className={cn("flex items-center gap-2.5 rounded-md border px-3 py-2 text-left text-sm shadow-sm transition-colors", key === k ? "border-primary bg-primary/10 font-medium text-foreground" : "bg-card text-muted-foreground hover:bg-muted hover:text-foreground")}
-          >
-            <Icon className="size-4" /> {t(l)}
-          </button>
-        ))}
-      </nav>
+      <SideNav label={t("export.items")} items={ITEMS} value={key} onChange={setKey} />
       <div className="grid min-w-0 content-start gap-3">
         <div data-no-export className="flex flex-wrap items-center gap-2">
           <p className="mr-auto text-sm text-muted-foreground">{t("export.hint")}</p>

@@ -6,6 +6,10 @@ import {
   api,
   setCsrfToken,
   type Board,
+  type Budget,
+  type BudgetLine,
+  type BudgetSetting,
+  type Company,
   type BoardTask,
   type Candidate,
   type Me,
@@ -23,7 +27,7 @@ import {
   type User,
 } from "./client";
 
-export const keys = { me: ["me"], users: ["users"], sessions: ["sessions"], projects: ["projects"] } as const;
+export const keys = { me: ["me"], users: ["users"], sessions: ["sessions"], projects: ["projects"], company: ["company"] } as const;
 
 export function useMe() {
   return useQuery({
@@ -228,6 +232,30 @@ export const planApi = {
   unlink: ({ id, from_id, to_id }: { id: number; from_id: number; to_id: number }) =>
     api<void>(`${plan(id)}/links/${from_id}/${to_id}`, { method: "DELETE" }),
 };
+
+/** A project's budget (D45), managers only; totals are computed from it and the plan. */
+export const useBudget = (id: number) =>
+  useQuery({ queryKey: [...keys.projects, id, "budget"], queryFn: () => api<Budget>(`/projects/${id}/budget`) });
+
+const budget = (id: number) => `/projects/${id}/budget`;
+type LineFields = Omit<BudgetLine, "id">;
+export const budgetApi = {
+  update: ({ id, ...b }: Partial<BudgetSetting> & { id: number }) => api<void>(budget(id), { method: "PATCH", body: b }),
+  setRate: ({ id, personId, rate }: { id: number; personId: number; rate: number | null }) =>
+    api<void>(`${budget(id)}/rates/${personId}`, { method: "PUT", body: { rate } }),
+  addLine: ({ id, ...b }: Partial<LineFields> & { id: number; label: string }) => api<{ id: number }>(`${budget(id)}/lines`, { method: "POST", body: b }),
+  updateLine: ({ id, lineId, ...b }: Partial<LineFields> & { id: number; lineId: number }) =>
+    api<void>(`${budget(id)}/lines/${lineId}`, { method: "PATCH", body: b }),
+  deleteLine: ({ id, lineId }: { id: number; lineId: number }) => api<void>(`${budget(id)}/lines/${lineId}`, { method: "DELETE" }),
+};
+
+/** The instance's identity on quotes; the admin changes it. */
+export const useCompany = () => useQuery({ queryKey: keys.company, queryFn: () => api<Company>("/company") });
+
+export function useSetCompany() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: (b: Company) => api<void>("/company", { method: "PUT", body: b }), onSuccess: () => qc.invalidateQueries({ queryKey: keys.company }) });
+}
 
 export const useComments = (id: number, taskId: number) =>
   useQuery({ queryKey: [...keys.projects, id, "comments", taskId], queryFn: () => api<TaskComment[]>(`/projects/${id}/tasks/${taskId}/comments`) });

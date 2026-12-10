@@ -500,6 +500,15 @@ label:has(> span > input:not(:disabled)) {
   @page { size: A4 landscape; margin: 10mm; }
   body:has([data-export-sheet]) :is(aside, [data-no-export]) { display: none !important; }
   body:has([data-export-sheet]) main { padding: 0 !important; animation: none !important; }
+  /* The side menu is hidden: its grid would squeeze the sheet into the menu's column. */
+  body:has([data-export-sheet]) :has(> nav[data-no-export]) { display: block !important; }
   [data-export-pane] { overflow: visible !important; max-height: none !important; border: 0 !important; padding: 0 !important; }
   [data-export-sheet] { print-color-adjust: exact; }
+}
+
+/* The quote (D45) prints in portrait. */
+@page quote { size: A4 portrait; margin: 12mm; }
+@media print {
+  [data-quote] { page: quote; box-shadow: none !important; padding: 0 !important; max-width: none !important; }
+  [data-export-pane]:has([data-quote]) { background: none !important; }
 }

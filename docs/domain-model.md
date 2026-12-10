@@ -30,6 +30,10 @@ Modèle conceptuel. Le schéma réel vit dans les migrations Alembic, à partir 
 | `plan_person` | identifiant, projet, membre ou nom libre, position : colonne d'heures du WBS |
 | `plan_effort` | ligne, personne, heures |
 | `plan_setting` | projet, heures par jour (7) |
+| `budget_setting` | projet, taux par défaut, TVA, aléas %, plafond, devise, client, n° de devis, validité (jours), conditions (D45) |
+| `budget_rate` | colonne du WBS, taux horaire |
+| `budget_line` | projet, catégorie, libellé, quantité, prix unitaire, rythme (`once`, `month`, `year`), inclus, note, position |
+| `company` | nom, adresse, mentions légales, logo : identité de l'instance |
 | `board_column` | identifiant, projet, nom, position, Terminé (une par kanban : y être = validée) |
 | `task` | identifiant, projet, colonne, titre, description, position, début, échéance, étiquettes, créateur, création, mise à jour, validée |
 | `task_assignee` | tâche, utilisateur |

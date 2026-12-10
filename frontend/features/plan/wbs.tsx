@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 import { phaseColor, stepHours, sum, tree, type Phase } from "./model";
 
 /** An editable cell: saved when it loses the focus or on Enter, given back with Escape. */
-function Cell({
+export function Cell({
   value,
   onSave,
   label,
