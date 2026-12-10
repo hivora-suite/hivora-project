@@ -6,9 +6,7 @@
 id_*
 .hivora
 
-# Local assistant files
 
-# Knowledge graph, rebuilt locally
 
 # Data
 *.db

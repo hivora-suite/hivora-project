@@ -30,6 +30,7 @@ SQLite WAL en V1, compatibilité PostgreSQL obligatoire.
 - Types explicites et portables pour les identifiants, les dates (UTC) et les booléens.
 - SQL isolé dans chaque contexte : changer de moteur ne touche pas la logique métier.
 - Le mode WAL et l'activation des clés étrangères se règlent à la connexion, jamais dans une migration.
+- Sous SQLite, `batch_alter_table` recrée la table : les lignes filles en `ON DELETE CASCADE` sont effacées. Les sauvegarder et les réinsérer après, et tester la migration avec des données.
 
 ## Classification des informations
 
@@ -38,7 +39,7 @@ SQLite WAL en V1, compatibilité PostgreSQL obligatoire.
 | 0. Public | Vision, roadmap, architecture métier, domain model, design system, conventions | Dans le dépôt public |
 | 1. Secrets | Clés API, tokens, secrets JWT, mots de passe, certificats, clés SSH et privées, secrets Cloudflare, GitHub, GHCR, SMTP, base de données | Interdits dans la documentation, les commits, issues, exemples. Uniquement : variables d'environnement, secret manager, fichiers locaux ignorés par git et hors du dépôt quand c'est possible |
 | 2. Infrastructure | IP internes, noms réels des serveurs, inventaire, URLs de production, topologie détaillée, configuration SSH | Interdits dans `docs/`, les commits, issues, exemples. Décrire des capacités, jamais l'implémentation réelle |
-| 3. Documentation sécurité | Modèle de menaces, durcissement, réponse à incident | Dépôt privé séparé, lu sur demande explicite ; jamais de niveau 1, niveau 2 seulement si indispensable |
+| 3. Faille non corrigée | Détails d'une vulnérabilité connue, moyen de l'exploiter | Jamais dans le dépôt, les issues ni les commits avant son correctif ; signalement par `SECURITY.md` |
 
 Valeurs d'exemple : `example.com`, `192.0.2.0/24`.
 

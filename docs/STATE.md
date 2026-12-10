@@ -1,22 +1,27 @@
 # État du projet
 
-**Lot 2 validé par la CI**, release candidate en cours.
+**Lot 8 en cours : revue de sécurité faite et corrigée.**
 
 ## Fait
 
-Dockerfile, `deploy/compose.yaml`, workflows CI, Image et Release. Installation réelle de l'image arm64 validée sur la VM.
+Comptes, rôles, projets, Kanban, cartes (dates, checklist, étiquettes, membres, historique), commentaires.
+
+Planning (D36, migrations 0010-0012) : vues jour, semaine, mois, année ; cartes et événements (heures ou journée), créés en glissant ou sur des jours choisis (Ctrl + clic) ; « Mon planning ».
+
+WBS et Gantt (D41, 0017) : heures, jalons, dépendances. Début et fin (D42, D44). Export (D43). Budget, devis (D45, 0020).
+
+Kanban : « Mon kanban » (D37, 0013-0014), Valider (D38, 0015-0016), « Ajouter au Kanban » depuis le planning (D39).
+
+Épingles (0009), suppression de projet, 12 couleurs (D35).
+
+Revue de sécurité (lot 8) :
+- Corrigé : essais en parallèle qui contournaient la limitation ; mot de passe et codes devinables sans limite depuis une session ; TOTP désactivé sans fermer les autres sessions ; en-têtes anti-cadre, `nosniff`, `Referrer-Policy` ; avertissement en mode `public` sans proxy de confiance ; texte des commentaires retiré de l'historique (D34, migration 0008).
+- Assumé et documenté dans `SECURITY.md` : blocage par nom d'utilisateur, Argon2 dans le processus principal, documentation de l'API publique.
 
 ## Prochaine étape
 
-1. Publication de `v0.1.0-rc.1`, puis installation depuis GHCR.
-2. Lot 3 : authentification (`roadmap.md`).
+Lot 8, suite : mise à jour depuis `v0.1.0-rc.1` vers la nouvelle version (migration 0008 incluse), puis release V1 après accord.
 
 ## Actions ouvertes (utilisateur)
 
-- Créer le dépôt distant privé `hivora-project-security`, puis y pousser le dépôt local voisin (D19).
 - Activer le signalement privé de GitHub, puis compléter le contact de `SECURITY.md`.
-
-## Points à fixer
-
-- Lot 3 : erreurs JSON, `app-shell`, portabilité PostgreSQL des modèles repris du panel, job CI PostgreSQL, création du premier administrateur sans mot de passe durable dans les logs.
-- Lot 6 : bibliothèque de glisser-déposer.

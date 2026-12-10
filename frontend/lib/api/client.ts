@@ -2,6 +2,29 @@ import type { components } from "./schema";
 
 export type Schemas = components["schemas"];
 export type Health = Schemas["Health"];
+export type Me = Schemas["MeOut"];
+export type User = Schemas["UserOut"];
+export type Role = User["role"];
+export type SessionInfo = Schemas["SessionOut"];
+export type Project = Schemas["ProjectOut"];
+export type ProjectRole = Project["role"];
+export type ProjectMember = Schemas["MemberOut"];
+export type Candidate = Schemas["CandidateOut"];
+export type Membership = Schemas["MembershipOut"];
+export type Board = Schemas["BoardOut"];
+export type BoardColumn = Schemas["ColumnOut"];
+export type BoardTask = Schemas["TaskOut"];
+export type TaskComment = Schemas["CommentOut"];
+export type TaskEvent = Schemas["TaskEventOut"];
+export type CalendarEvent = Schemas["EventOut"];
+export type MyBoard = Schemas["MyBoardOut"];
+export type Plan = Schemas["PlanOut"];
+export type PlanItem = Schemas["ItemOut"];
+export type PlanPerson = Schemas["PersonOut"];
+export type Budget = Schemas["BudgetOut"];
+export type BudgetSetting = Schemas["SettingFields"];
+export type BudgetLine = Schemas["LineOut"];
+export type Company = Schemas["CompanyIO"];
 
 /** Error returned by the backend: `code` is stable and translated by the UI. */
 export class ApiError extends Error {

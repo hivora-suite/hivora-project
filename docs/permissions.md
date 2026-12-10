@@ -16,6 +16,7 @@
 |---|---|---|
 | Créer, désactiver un compte, changer son rôle | Oui | Non |
 | Réinitialiser le TOTP d'un compte | Oui | Non |
+| Choisir les projets accessibles à un compte | Oui | Non |
 | Créer un projet (le créateur devient `manager`) | Oui | Oui |
 | Gérer son propre compte (mot de passe, TOTP, sessions) | Oui | Oui |
 
@@ -24,10 +25,19 @@
 | Action | `manager` | `contributor` | `viewer` |
 |---|---|---|---|
 | Voir le projet, le tableau, les commentaires | Oui | Oui | Oui |
-| Modifier ou archiver le projet | Oui | Non | Non |
+| Modifier, archiver ou réactiver le projet | Oui | Non | Non |
+| Supprimer définitivement le projet | Oui | Non | Non |
+| Épingler le projet dans son menu | Oui | Oui | Oui |
+| Créer, modifier, supprimer un événement du calendrier | Oui | Oui | Non |
+| Voir le WBS et le Gantt | Oui | Oui | Oui |
+| Modifier le WBS et le Gantt (lignes, personnes, heures, dates, jalons, dépendances) | Oui | Oui | Non |
+| Voir et modifier le Budget, exporter le devis (D45) | Oui | Non | Non |
+| Exporter le Gantt, le WBS, le Kanban, le Planning, les membres (PDF, CSV, PNG) | Oui | Oui | Oui |
+
+Un événement personnel (Mon planning) et le projet personnel (Tâches perso de Mon kanban) ne sont visibles et modifiables que par leur propriétaire, administrateurs compris. Le projet personnel n'a ni membres, ni épingle, ni archivage, ni suppression ; il part avec le compte.
 | Gérer les membres et leurs rôles | Oui | Non | Non |
 | Gérer les colonnes | Oui | Non | Non |
-| Créer, modifier, déplacer, assigner une tâche | Oui | Oui | Non |
+| Créer, modifier, déplacer, assigner, valider une tâche | Oui | Oui | Non |
 | Supprimer une tâche | Oui | Non | Non |
 | Commenter | Oui | Oui | Non |
 | Modifier son commentaire | Oui | Oui | Non |

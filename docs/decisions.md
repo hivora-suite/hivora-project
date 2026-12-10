@@ -1,6 +1,6 @@
 # Décisions
 
-Une ligne par décision. Toutes datées du 09/11/2026.
+Une ligne par décision. Toutes datées du 09/11/2026. Suite : `decisions-2.md`.
 
 | # | Choix | Raison |
 |---|---|---|
@@ -17,13 +17,16 @@ Une ligne par décision. Toutes datées du 09/11/2026.
 | D14 | V1 = monolithe : aucun microservice, aucun service séparé, aucun découpage distribué avant validation explicite | Simplicité |
 | D15 | SQLite WAL en V1, compatibilité PostgreSQL obligatoire (`conventions.md`) | Migration future sans réécriture métier |
 | D16 | Tout secret exposé est compromis et doit être remplacé (`conventions.md`) | Une suppression n'annule pas une exposition |
-| D17 | TOTP en V1 : activation par utilisateur, codes de secours, réinitialisation par un administrateur, obligatoire pour les instances exposées publiquement | Exposition Internet à prévoir |
-| D18 | Dépôt public depuis le 09/11/2026 ; revue de sécurité obligatoire avant toute release stable ; aucun secret ni information d'infrastructure dans le dépôt | Code AGPL ouvert, sans publier de version stable non revue |
-| D19 | Documentation sécurité dans un dépôt privé séparé : hors du répertoire du projet, non chargée automatiquement, jamais de secret dedans | Isolation structurelle |
+| D17 | TOTP en V1 : activation par utilisateur, codes de secours, réinitialisation par un administrateur, obligatoire en mode `public` | Exposition Internet à prévoir |
+| D18 | Dépôt public depuis le 09/11/2026 ; revue de sécurité obligatoire avant toute release stable | Code AGPL ouvert, sans publier de version stable non revue |
+| D19 | Pas de dépôt ni de documentation dédiés à la sécurité : elle est portée par le code, ses tests, la revue avant release et `SECURITY.md` (révisée le 10/11/2026) | Simplicité, demande de l'utilisateur |
 | D20 | Licence AGPL-3.0 | Cohérence avec le panel |
 | D21 | Vue liste et temps réel en V1.1 | V1 limitée |
 | D22 | Rôles : `admin` et `member` pour l'instance ; `manager`, `contributor`, `viewer` par projet (`permissions.md`) | Modèle simple |
-| D23 | V1 autonome : déploiement uniquement par image GHCR, documentation d'installation et `deploy/compose.yaml` ; Hivora Panel en lecture seule ; intégration au catalogue réévaluée après la V1 | Aucun impact sur le panel |
+| D23 | V1 autonome : déploiement par release GitHub seulement (`deployment.md`) ; Hivora Panel en lecture seule ; intégration au catalogue réévaluée après la V1 | Aucun impact sur le panel |
 | D24 | Détection de secrets : `gitleaks` en CI ; contrôle local à motifs avant commit | Rien à installer sur la VM |
 | D25 | HTTP sur le port 8080 dans le conteneur, HTTPS par un reverse proxy en amont | Pas de gestion de certificats dans l'application |
-| D26 | Accent violet vif, neutres en noir et blanc purs | Identité propre, distincte du panel |
+| D26 | Accent violet vif, neutres noir et blanc sans teinte, blancs adoucis | Identité propre, distincte du panel |
+| D27 | Remplacée par D40 | |
+| D28 | Cookie `Secure` en mode `public` seulement ; en `lan`, accès direct en HTTP | Pas de TLS dans l'application (D25) |
+| D29 | Compte identifié par un nom d'utilisateur, sans e-mail ; codes de secours stockés sur le compte | Reprise du modèle du panel, pas d'envoi d'e-mail en V1 |
