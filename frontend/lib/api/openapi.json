@@ -234,6 +234,19 @@
         "title": "CommentOut",
         "type": "object"
       },
+      "CreatedOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "CreatedOut",
+        "type": "object"
+      },
       "EventIn": {
         "properties": {
           "color": {
@@ -528,6 +541,21 @@
         "title": "Health",
         "type": "object"
       },
+      "HoursIn": {
+        "properties": {
+          "hours": {
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Hours",
+            "type": "number"
+          }
+        },
+        "required": [
+          "hours"
+        ],
+        "title": "HoursIn",
+        "type": "object"
+      },
       "ItemCreateIn": {
         "properties": {
           "title": {
@@ -543,11 +571,51 @@
         "title": "ItemCreateIn",
         "type": "object"
       },
-      "ItemUpdateIn": {
+      "ItemIn": {
         "properties": {
-          "done": {
-            "title": "Done",
-            "type": "boolean"
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "kind": {
+            "enum": [
+              "phase",
+              "step",
+              "milestone"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
           },
           "title": {
             "maxLength": 200,
@@ -556,7 +624,131 @@
             "type": "string"
           }
         },
-        "title": "ItemUpdateIn",
+        "required": [
+          "kind",
+          "title"
+        ],
+        "title": "ItemIn",
+        "type": "object"
+      },
+      "ItemOut": {
+        "properties": {
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "frequency": {
+            "title": "Frequency",
+            "type": "number"
+          },
+          "hours": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Hours",
+            "type": "object"
+          },
+          "hypotheses": {
+            "title": "Hypotheses",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "phase",
+              "step",
+              "milestone"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "parent_id",
+          "kind",
+          "title",
+          "frequency",
+          "hypotheses",
+          "start_date",
+          "end_date",
+          "hours"
+        ],
+        "title": "ItemOut",
+        "type": "object"
+      },
+      "LinkIn": {
+        "properties": {
+          "from_id": {
+            "title": "From Id",
+            "type": "integer"
+          },
+          "to_id": {
+            "title": "To Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "from_id",
+          "to_id"
+        ],
+        "title": "LinkIn",
+        "type": "object"
+      },
+      "LinkOut": {
+        "properties": {
+          "from_id": {
+            "title": "From Id",
+            "type": "integer"
+          },
+          "to_id": {
+            "title": "To Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "from_id",
+          "to_id"
+        ],
+        "title": "LinkOut",
         "type": "object"
       },
       "LoginIn": {
@@ -925,6 +1117,105 @@
         "title": "PasswordIn",
         "type": "object"
       },
+      "PersonIn": {
+        "description": "A project member (``user_id``) or a free name.",
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          }
+        },
+        "title": "PersonIn",
+        "type": "object"
+      },
+      "PersonOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          }
+        },
+        "required": [
+          "id",
+          "user_id",
+          "name"
+        ],
+        "title": "PersonOut",
+        "type": "object"
+      },
+      "PlanOut": {
+        "description": "Items in order: phases and root milestones by position, each line's children after it\nin the client's tree (``parent_id``).",
+        "properties": {
+          "hours_per_day": {
+            "title": "Hours Per Day",
+            "type": "number"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/LinkOut"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/PersonOut"
+            },
+            "title": "People",
+            "type": "array"
+          }
+        },
+        "required": [
+          "hours_per_day",
+          "people",
+          "items",
+          "links"
+        ],
+        "title": "PlanOut",
+        "type": "object"
+      },
       "ProjectCreateIn": {
         "properties": {
           "description": {
@@ -947,6 +1238,19 @@
             "minLength": 1,
             "title": "Name",
             "type": "string"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Today when left out",
+            "title": "Start Date"
           }
         },
         "required": [
@@ -990,6 +1294,12 @@
           },
           "role": {
             "$ref": "#/components/schemas/ProjectRole"
+          },
+          "start_date": {
+            "description": "Nothing of the project is dated before it",
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
           }
         },
         "required": [
@@ -1000,7 +1310,8 @@
           "archived",
           "pinned",
           "personal",
-          "created_at"
+          "created_at",
+          "start_date"
         ],
         "title": "ProjectOut",
         "type": "object"
@@ -1040,6 +1351,18 @@
               }
             ],
             "title": "Name"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
           }
         },
         "title": "ProjectUpdateIn",
@@ -1059,6 +1382,21 @@
           "recovery_codes"
         ],
         "title": "RecoveryCodesOut",
+        "type": "object"
+      },
+      "RenameIn": {
+        "properties": {
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "RenameIn",
         "type": "object"
       },
       "Role": {
@@ -1121,6 +1459,21 @@
           "last_seen_at"
         ],
         "title": "SessionOut",
+        "type": "object"
+      },
+      "SettingIn": {
+        "properties": {
+          "hours_per_day": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 24.0,
+            "title": "Hours Per Day",
+            "type": "number"
+          }
+        },
+        "required": [
+          "hours_per_day"
+        ],
+        "title": "SettingIn",
         "type": "object"
       },
       "TaskCreateIn": {
@@ -1576,6 +1929,102 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "hivora_project__planning__plan_api__ItemUpdateIn": {
+        "properties": {
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "frequency": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frequency"
+          },
+          "hypotheses": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hypotheses"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "ItemUpdateIn",
+        "type": "object"
+      },
+      "hivora_project__task__api__ItemUpdateIn": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "title": "ItemUpdateIn",
         "type": "object"
       }
     }
@@ -2516,7 +2965,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ItemUpdateIn"
+                "$ref": "#/components/schemas/hivora_project__task__api__ItemUpdateIn"
               }
             }
           },
@@ -3203,6 +3652,550 @@
         ]
       }
     },
+    "/api/v1/projects/{project_id}/plan": {
+      "get": {
+        "operationId": "get_plan_api_v1_projects__project_id__plan_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Plan",
+        "tags": [
+          "plan"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/plan/items": {
+      "post": {
+        "operationId": "add_item_api_v1_projects__project_id__plan_items_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Item",
+        "tags": [
+          "plan"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/plan/items/{item_id}": {
+      "delete": {
+        "operationId": "delete_item_api_v1_projects__project_id__plan_items__item_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Item",
+        "tags": [
+          "plan"
+        ]
+      },
+      "patch": {
+        "operationId": "update_item_api_v1_projects__project_id__plan_items__item_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/hivora_project__planning__plan_api__ItemUpdateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Item",
+        "tags": [
+          "plan"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/plan/items/{item_id}/hours/{person_id}": {
+      "put": {
+        "operationId": "set_hours_api_v1_projects__project_id__plan_items__item_id__hours__person_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "title": "Person Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HoursIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Hours",
+        "tags": [
+          "plan"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/plan/links": {
+      "post": {
+        "operationId": "link_api_v1_projects__project_id__plan_links_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Link",
+        "tags": [
+          "plan"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/plan/links/{from_id}/{to_id}": {
+      "delete": {
+        "operationId": "unlink_api_v1_projects__project_id__plan_links__from_id___to_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "from_id",
+            "required": true,
+            "schema": {
+              "title": "From Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "to_id",
+            "required": true,
+            "schema": {
+              "title": "To Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Unlink",
+        "tags": [
+          "plan"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/plan/people": {
+      "post": {
+        "operationId": "add_person_api_v1_projects__project_id__plan_people_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Person",
+        "tags": [
+          "plan"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/plan/people/{person_id}": {
+      "delete": {
+        "operationId": "delete_person_api_v1_projects__project_id__plan_people__person_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "title": "Person Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Person",
+        "tags": [
+          "plan"
+        ]
+      },
+      "patch": {
+        "operationId": "rename_person_api_v1_projects__project_id__plan_people__person_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "title": "Person Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rename Person",
+        "tags": [
+          "plan"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/plan/settings": {
+      "put": {
+        "operationId": "set_settings_api_v1_projects__project_id__plan_settings_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Settings",
+        "tags": [
+          "plan"
+        ]
+      }
+    },
     "/api/v1/projects/{project_id}/tasks": {
       "post": {
         "operationId": "create_task_api_v1_projects__project_id__tasks_post",
@@ -3521,7 +4514,7 @@
     },
     "/api/v1/projects/{project_id}/tasks/{task_id}/complete": {
       "delete": {
-        "description": "No longer validated; in a shared project it goes back to the column it came from.",
+        "description": "No longer validated; the card does not move.",
         "operationId": "reopen_task_api_v1_projects__project_id__tasks__task_id__complete_delete",
         "parameters": [
           {
@@ -3564,7 +4557,7 @@
         ]
       },
       "post": {
-        "description": "Validates a card; in a shared project it goes to the Done column.",
+        "description": "Validates a card: a status, the card does not move.",
         "operationId": "complete_task_api_v1_projects__project_id__tasks__task_id__complete_post",
         "parameters": [
           {

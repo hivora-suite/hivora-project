@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, LayoutGrid, LogOut, SquareKanban, Menu, Settings, Users } from "lucide-react";
+import { CalendarDays, LayoutGrid, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings, SquareKanban, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, createContext, useContext, useEffect, useState, type ReactNode } from "react";
@@ -13,6 +13,7 @@ import { ProjectNav } from "@/features/projects/project-nav";
 import { ApiError, api, type Me, type Role } from "@/lib/api/client";
 import { useLogout, useMe } from "@/lib/api/hooks";
 import { useI18n, type MessageKey } from "@/lib/i18n";
+import { readPref, writePref } from "@/lib/prefs";
 import { cn } from "@/lib/utils";
 
 import { Brand } from "./brand";
@@ -43,9 +44,9 @@ const NAV: NavItem[] = [
   { href: "/settings/", label: "nav.settings", icon: Settings, role: "member" },
 ];
 
-const LINK = "relative flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-2 py-1.5 text-sm transition-[background-color,color,box-shadow,translate] duration-200 ease-out";
+const LINK = "relative flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-2 py-1.5 text-sm transition-[background-color,color,box-shadow] duration-200 ease-out";
 const LINK_ON = "surface font-medium before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full before:bg-primary";
-const LINK_OFF = "text-muted-foreground hover:translate-x-0.5 hover:bg-muted hover:text-foreground";
+const LINK_OFF = "text-muted-foreground hover:bg-muted hover:text-foreground";
 
 function NavTree({ pathname, can }: { pathname: string; can: (role: Role) => boolean }) {
   const { t } = useI18n();
@@ -70,6 +71,23 @@ function NavTree({ pathname, can }: { pathname: string; can: (role: Role) => boo
   );
 }
 
+/** The folded sidebar: one icon per entry, the label as tooltip. */
+function NavRail({ pathname, can }: { pathname: string; can: (role: Role) => boolean }) {
+  const { t } = useI18n();
+  return (
+    <nav aria-label={t("nav.menu")} className="flex flex-col items-center gap-2">
+      {NAV.filter((n) => can(n.role)).map((n) => {
+        const active = n.href === "/" ? pathname === "/" || pathname.startsWith("/project/") : pathname.startsWith(n.href);
+        return (
+          <Link key={n.href} href={n.href} aria-label={t(n.label)} title={t(n.label)} aria-current={pathname === n.href ? "page" : undefined} className={cn("grid size-9 place-items-center rounded-md transition-colors", active ? "surface text-primary" : LINK_OFF)}>
+            <n.icon className="size-4" />
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
 /** Authenticated layout: redirects to login / forced password change / forced TOTP setup. */
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
@@ -88,6 +106,22 @@ export function AppShell({ children }: { children: ReactNode }) {
   const held = !!me && !me.totp_enabled && (probe.isPending || totpSetup);
   const logout = useLogout();
   const [mobileNav, setMobileNav] = useState(false);
+  // Folding: the width shrinks while the full menu fades out, then the rail of icons fades
+  // in (`rail` lags `folded` by the width transition). Unfolding swaps back at once.
+  const [folded, setFolded] = useState(false);
+  const [rail, setRail] = useState(false);
+  useEffect(() => {
+    const value = readPref("nav.folded") === "1";
+    setFolded(value);
+    setRail(value);
+  }, []);
+  const fold = (value: boolean) => {
+    setFolded(value);
+    writePref("nav.folded", value ? "1" : "0");
+    if (!value) setRail(false);
+    else setTimeout(() => setRail(true), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 280);
+  };
+  const fade = rail ? "animate-[hv-fade-in_220ms_ease-out_both]" : cn("transition-opacity duration-150 md:min-w-50", folded ? "opacity-0" : "animate-[hv-fade-in_260ms_80ms_ease-out_both]");
 
   useEffect(() => setMobileNav(false), [pathname]);
   useEffect(() => {
@@ -124,8 +158,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <SessionContext.Provider value={session}>
       <div className="flex min-h-screen flex-col md:flex-row">
-        <aside className="relative z-10 flex shrink-0 flex-col gap-1 border-b bg-sidebar p-3 shadow-lg md:sticky md:top-0 md:h-screen md:w-56 md:border-b-0 md:border-r">
-          <div className="relative mb-4 flex items-center justify-center">
+        <aside className={cn("relative z-10 flex shrink-0 flex-col gap-1 border-b bg-sidebar p-3 shadow-lg md:sticky md:top-0 md:h-screen md:overflow-hidden md:border-b-0 md:border-r md:transition-[width] md:duration-300 md:ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none", folded ? "md:w-16" : "md:w-56")}>
+          <Button variant="ghost" size="icon" className="absolute right-4 top-3 z-10 hidden size-8 text-muted-foreground md:inline-flex" aria-label={t(folded ? "nav.unfold" : "nav.fold")} title={t(folded ? "nav.unfold" : "nav.fold")} aria-expanded={!folded} onClick={() => fold(!folded)}>
+            {folded ? <PanelLeftOpen /> : <PanelLeftClose />}
+          </Button>
+          <div className={cn("relative mb-4 flex items-center justify-center", rail ? "md:hidden" : fade)}>
             <Link href="/" aria-label="Hivora Project" className="rounded-md px-2 py-1">
               <Brand />
             </Link>
@@ -143,15 +180,23 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Sheet>
             </div>
           </div>
-          <div className="hidden min-h-0 flex-1 overflow-y-auto md:block">
-            <NavTree pathname={pathname} can={session.can} />
+          <div className={cn("hidden min-h-0 flex-1 overflow-x-hidden overflow-y-auto [scrollbar-width:none] md:block", rail && "pt-12", fade)}>
+            {rail ? <NavRail pathname={pathname} can={session.can} /> : <NavTree pathname={pathname} can={session.can} />}
           </div>
-          <div className="mt-auto hidden flex-col gap-2 px-2 pt-3 md:flex">
-            <ShelfCat />
-            {footer}
-          </div>
+          {rail ? (
+            <div className={cn("mt-auto hidden justify-center pt-3 md:flex", fade)}>
+              <button className="grid size-9 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground" aria-label={t("nav.logout")} title={t("nav.logout")} disabled={logout.isPending} onClick={() => logout.mutate(undefined, { onSettled: () => router.replace("/login/") })}>
+                <LogOut className="size-4" />
+              </button>
+            </div>
+          ) : (
+            <div className={cn("mt-auto hidden flex-col gap-2 px-2 pt-3 md:flex", fade)}>
+              <ShelfCat />
+              {footer}
+            </div>
+          )}
         </aside>
-        <main key={pathname} className="animate-enter min-w-0 flex-1 p-4 md:p-8">
+        <main key={pathname} className="animate-enter min-w-0 flex-1 p-5 md:px-10 md:py-9">
           {children}
         </main>
       </div>
@@ -161,7 +206,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
 export function PageHeader({ title, actions }: { title: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
       <h1 className="text-2xl font-semibold">{title}</h1>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>

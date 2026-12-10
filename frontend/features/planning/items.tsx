@@ -39,7 +39,7 @@ function look(item: Item): CSSProperties {
 }
 
 /** Opaque day backgrounds: a grid's gaps show through translucent ones. */
-export const SHADE = { quiet: "bg-[color-mix(in_oklch,var(--muted)_45%,var(--card))]", today: "bg-[color-mix(in_oklch,var(--primary)_7%,var(--card))]" };
+export const SHADE = { quiet: "bg-[color-mix(in_oklch,var(--muted)_45%,var(--card))]", today: "bg-[color-mix(in_oklch,var(--primary)_7%,var(--card))]", before: "bg-muted text-muted-foreground/60" };
 
 /** An item: a filled bar, a block in the hours (`block`), or, timed on one day outside the hours, a dot and its time. */
 export function Chip({ item, block, className, style }: { item: Item; block?: boolean; className?: string; style?: CSSProperties }) {

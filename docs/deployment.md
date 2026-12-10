@@ -5,7 +5,7 @@ Ce document décrit des capacités, jamais une infrastructure réelle.
 ## Image
 
 - Un conteneur : API et front statique, servis par FastAPI sous Uvicorn. Sans Node à l'exécution.
-- Construite sur la machine d'installation depuis les sources d'une release GitHub, linux/amd64 et linux/arm64. Aucun paquet publié.
+- Publiée sur GHCR à chaque release, linux/amd64 et linux/arm64 : `ghcr.io/hivora-suite/hivora-project:vX.Y.Z`, digest dans les notes de la release (D40). Peut aussi être construite depuis les sources.
 - Images de base figées par digest, dépendances verrouillées (`uv.lock`, `package-lock.json`).
 - Jamais `privileged`, aucun accès au socket Docker, un seul volume : `/opt/hivora-project/data`.
 - Utilisateur non root, système de fichiers en lecture seule, capacités retirées.
@@ -23,7 +23,7 @@ Variables d'environnement préfixées `HIVORA_PROJECT_`. Mode d'accès (`lan` ou
 |---|---|
 | CI | Format, lint, types, tests backend sur SQLite ; migrations sur PostgreSQL ; lint, tests, build et bundle du front ; parcours e2e ; détection de secrets ; taille des documents |
 | Image | Construction, santé du conteneur, budgets |
-| Release | Tag sur `main`, cohérence des versions, construction amd64 et arm64 sans publication, GitHub Release |
+| Release | Tag sur `main`, cohérence des versions, construction amd64 et arm64 publiée sur GHCR, GitHub Release avec le digest |
 
 ## Versions et release
 
@@ -31,7 +31,7 @@ Le tag `vX.Y.Z` (ou `vX.Y.Z-rc.N`) doit correspondre à la version de `pyproject
 
 ## Installation
 
-En V1, uniquement depuis les sources d'une release GitHub, avec `deploy/compose.yaml`. Hivora Project est autonome : il n'a pas besoin de Hivora Panel pour être installé ou fonctionner.
+Depuis le catalogue de Hivora Panel (groupe « Hivora addons »), ou depuis les sources d'une release GitHub avec `deploy/compose.yaml`. Hivora Project reste autonome : il n'a pas besoin de Hivora Panel pour être installé ou fonctionner.
 
 ```sh
 git clone --branch v0.1.0 https://github.com/hivora-suite/hivora-project.git

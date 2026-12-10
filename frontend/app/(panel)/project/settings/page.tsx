@@ -21,7 +21,7 @@ function Settings({ project }: { project: Project }) {
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    update.mutate({ id: project.id, name: String(f.get("name")), description: String(f.get("description")) });
+    update.mutate({ id: project.id, name: String(f.get("name")), description: String(f.get("description")), start_date: String(f.get("start_date")) });
   };
   return (
     <>
@@ -42,8 +42,8 @@ function Settings({ project }: { project: Project }) {
       />
       <Card className="max-w-xl">
         <CardContent className="pt-5">
-          <form key={`${project.name}|${project.description}`} className="grid gap-4" onSubmit={submit}>
-            <fieldset disabled={project.archived} className="grid gap-4">
+          <form key={`${project.name}|${project.description}|${project.start_date}`} className="grid gap-5" onSubmit={submit}>
+            <fieldset disabled={project.archived} className="grid gap-5">
               <div className="grid gap-1.5">
                 <Label htmlFor="name">{t("projects.name")}</Label>
                 <Input id="name" name="name" defaultValue={project.name} required maxLength={120} autoComplete="off" />
@@ -51,6 +51,13 @@ function Settings({ project }: { project: Project }) {
               <div className="grid gap-1.5">
                 <Label htmlFor="description">{t("projects.description")}</Label>
                 <Input id="description" name="description" defaultValue={project.description} maxLength={5000} autoComplete="off" />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="start_date">{t("projects.startDate")}</Label>
+                <Input id="start_date" name="start_date" type="date" defaultValue={project.start_date} required className="max-w-48" aria-describedby="start_date-hint" />
+                <p id="start_date-hint" className="text-xs text-muted-foreground">
+                  {t("projects.startDateHint")}
+                </p>
               </div>
             </fieldset>
             {error && <Alert tone="danger">{errorMessage(error)}</Alert>}

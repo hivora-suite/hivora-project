@@ -40,7 +40,7 @@ export function TaskCard({ task, hint, onToggle, members, draggable, dragging, o
       onDragEnd={onDragEnd}
       onClick={onOpen}
       className={cn(
-        "group grid cursor-pointer gap-2 rounded-md border bg-card p-2.5 text-sm shadow-sm transition-[border-color,box-shadow,opacity] duration-200 hover:border-primary hover:shadow-md",
+        "group grid cursor-pointer gap-2 rounded-lg border bg-card px-3.5 py-3 text-sm shadow-sm transition-[border-color,box-shadow,opacity] duration-200 hover:border-primary hover:shadow-md",
         dragging && "opacity-40",
         cheered && task.done && "animate-done",
       )}

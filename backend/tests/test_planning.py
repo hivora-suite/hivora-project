@@ -262,3 +262,5 @@ def test_recent_migrations_run_on_a_filled_database(client: TestClient, settings
     cfg = migrate.alembic_config(settings.db_url)
     command.downgrade(cfg, "0014")
     command.upgrade(cfg, "head")
+    project = client.get(f"{P}/{project_id}").json()
+    assert project["start_date"] == project["created_at"][:10]  # 0018: starts on its creation day

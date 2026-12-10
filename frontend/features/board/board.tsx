@@ -77,7 +77,7 @@ export function Column({ id, label, done, cards, dnd, accepts = () => true, onDr
   return (
     <section
       aria-label={label}
-      className={cn("surface flex w-72 shrink-0 flex-col gap-3 rounded-xl p-3 transition-opacity", dragId !== null && !open && "opacity-50")}
+      className={cn("surface flex w-72 shrink-0 flex-col gap-3.5 rounded-xl p-4 transition-opacity", dragId !== null && !open && "opacity-50")}
       onDragOver={(e) => {
         if (!open) return;
         e.preventDefault();
@@ -176,10 +176,12 @@ export function ProjectColumn({ projectId, column, index, count, canEdit, canMan
     <>
       {canEdit && (
         <form
+          noValidate
           onSubmit={(e) => {
             e.preventDefault();
             const form = e.currentTarget;
-            const title = String(new FormData(form).get("title"));
+            const title = String(new FormData(form).get("title")).trim();
+            if (!title) return;
             add.mutate({ id: projectId, title, column_id: column.id }, { onSuccess: () => form.reset() });
           }}
         >
@@ -236,7 +238,7 @@ export function Lane({ children, change }: { children: ReactNode; change: unknow
       onPointerUp={() => setPan(null)}
       onPointerCancel={() => setPan(null)}
       className={cn(
-        "lane-scroll -mx-1 flex scroll-px-1 items-stretch gap-4 overflow-x-auto px-1 pt-1 pb-4",
+        "lane-scroll -mx-1 flex scroll-px-1 items-stretch gap-5 overflow-x-auto px-1 pt-1 pb-4",
         pan ? "cursor-grabbing select-none" : "cursor-grab",
       )}
     >

@@ -34,7 +34,7 @@ function lanes(items: Item[], day: string) {
 }
 
 /** Days split into hours (one day, or a week); dragging over the hours drafts a timed event. */
-export function TimeView({ days, items, onCreate }: { days: Date[]; items: Item[]; onCreate?: (draft: Draft) => void }) {
+export function TimeView({ days, items, onCreate, start = "" }: { days: Date[]; items: Item[]; onCreate?: (draft: Draft) => void; start?: string }) {
   const { t, lang } = useI18n();
   const scroller = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<{ day: string; a: number; b: number } | null>(null);
@@ -116,7 +116,7 @@ export function TimeView({ days, items, onCreate }: { days: Date[]; items: Item[
                   key={day}
                   role="group"
                   aria-label={label}
-                  className={cn("relative touch-none select-none border-l", d.getDay() % 6 === 0 && SHADE.quiet, day === today && SHADE.today, onCreate && "cursor-cell")}
+                  className={cn("relative touch-none select-none border-l", d.getDay() % 6 === 0 && SHADE.quiet, day === today && SHADE.today, day < start && SHADE.before, onCreate && "cursor-cell")}
                   style={{ height: 24 * HOUR, backgroundImage: `repeating-linear-gradient(to bottom, transparent 0 ${HOUR - 1}px, var(--border) ${HOUR - 1}px ${HOUR}px)` }}
                   onPointerDown={(e) => {
                     if (!onCreate || e.button !== 0) return;

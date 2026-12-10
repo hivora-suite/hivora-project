@@ -18,6 +18,9 @@ export type TaskComment = Schemas["CommentOut"];
 export type TaskEvent = Schemas["TaskEventOut"];
 export type CalendarEvent = Schemas["EventOut"];
 export type MyBoard = Schemas["MyBoardOut"];
+export type Plan = Schemas["PlanOut"];
+export type PlanItem = Schemas["ItemOut"];
+export type PlanPerson = Schemas["PersonOut"];
 
 /** Error returned by the backend: `code` is stable and translated by the UI. */
 export class ApiError extends Error {

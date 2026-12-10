@@ -94,10 +94,12 @@ export function Comments({ projectId, taskId, canEdit, canManage }: { projectId:
       {canEdit && (
         <form
           className="flex items-end gap-2"
+          noValidate
           onSubmit={(e) => {
             e.preventDefault();
             const form = e.currentTarget;
-            add.mutate({ id: projectId, taskId, body: String(new FormData(form).get("body")) }, { onSuccess: () => form.reset() });
+            const body = String(new FormData(form).get("body")).trim();
+            if (body) add.mutate({ id: projectId, taskId, body }, { onSuccess: () => form.reset() });
           }}
         >
           <Textarea name="body" required maxLength={5000} rows={1} className="max-h-32 min-h-9 resize-none field-sizing-content" aria-label={t("board.addComment")} placeholder={t("board.addComment")} onKeyDown={sendOnEnter} />

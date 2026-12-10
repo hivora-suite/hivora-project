@@ -81,13 +81,13 @@ def test_dates_and_labels(client: TestClient) -> None:
     route = f"{P}/{project_id}/tasks/{new_task(client, project_id, headers, 'a')}"
     body = client.patch(
         route,
-        json={"start_date": "2026-11-10", "due_date": "2026-11-20", "labels": ["red", "blue"]},
+        json={"start_date": "2036-11-10", "due_date": "2036-11-20", "labels": ["red", "blue"]},
         headers=headers,
     ).json()
-    assert (body["start_date"], body["due_date"]) == ("2026-11-10", "2026-11-20")
+    assert (body["start_date"], body["due_date"]) == ("2036-11-10", "2036-11-20")
     assert body["labels"] == ["red", "blue"]
 
-    refused = client.patch(route, json={"due_date": "2026-11-01"}, headers=headers)
+    refused = client.patch(route, json={"due_date": "2036-11-01"}, headers=headers)
     assert (refused.status_code, error(refused)) == (422, "invalid_dates")
     assert client.patch(route, json={"labels": ["magenta"]}, headers=headers).status_code == 422
     assert client.patch(route, json={"due_date": None}, headers=headers).json()["due_date"] is None

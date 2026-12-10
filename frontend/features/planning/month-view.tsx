@@ -20,8 +20,9 @@ const range = (lo: string, hi: string) => {
 
 /** A month in whole weeks. Dragging across days (mouse or pen) drafts a whole-day event;
  *  with Ctrl or Cmd, a click or a drag adds days to `picked` instead, or takes one out. */
-export function MonthView({ anchor, items, onCreate, picked, onPick }: {
+export function MonthView({ anchor, items, onCreate, picked, onPick, start = "" }: {
   anchor: Date;
+  start?: string;
   items: Item[];
   onCreate?: (draft: Draft) => void;
   picked: string[];
@@ -75,6 +76,7 @@ export function MonthView({ anchor, items, onCreate, picked, onPick }: {
                 (d.getDay() % 6 === 0 || d.getMonth() !== anchor.getMonth()) && SHADE.quiet,
                 d.getMonth() !== anchor.getMonth() && "text-muted-foreground",
                 day === today && SHADE.today,
+                day < start && SHADE.before,
                 onCreate && "cursor-cell",
                 ((drag && lo <= day && day <= hi) || picked.includes(day)) && "bg-primary/15",
                 picked.includes(day) && "ring-2 ring-inset ring-primary",

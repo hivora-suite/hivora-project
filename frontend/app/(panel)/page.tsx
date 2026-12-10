@@ -30,7 +30,7 @@ function CreateProjectDialog({ open, onOpenChange }: { open: boolean; onOpenChan
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent title={t("projects.new")} closeLabel={t("common.close")}>
-        <form className="grid gap-4" onSubmit={submit}>
+        <form className="grid gap-5" onSubmit={submit}>
           <div className="grid gap-1.5">
             <Label htmlFor="project-name">{t("projects.name")}</Label>
             <Input id="project-name" name="name" required maxLength={120} autoComplete="off" autoFocus />
@@ -75,7 +75,7 @@ export default function Home() {
         </div>
       )}
       {error && <Alert tone="danger" className="mb-4">{errorMessage(error)}</Alert>}
-      <div className="stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="stagger grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {projects?.map((p) => (
           <div key={p.id} className="relative grid transition-transform hover:-translate-y-0.5">
           <Link href={`/project/?id=${p.id}`} className="surface grid gap-2 rounded-xl p-5">

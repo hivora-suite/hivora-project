@@ -27,19 +27,19 @@ export function Tr({ className, ...props }: ComponentProps<"tr">) {
 
 /** `numeric`: right-aligned (counts, sizes). */
 export function Th({ className, numeric, ...props }: ComponentProps<"th"> & { numeric?: boolean }) {
-  return <th scope="col" className={cn("whitespace-nowrap px-3 py-2 font-medium", numeric && "text-right", className)} {...props} />;
+  return <th scope="col" className={cn("whitespace-nowrap px-4 py-3 font-medium", numeric && "text-right", className)} {...props} />;
 }
 
 /** `numeric`: right-aligned, fixed-width digits; `mono`: addresses, ports, commands. */
 export function Td({ className, numeric, mono, ...props }: ComponentProps<"td"> & { numeric?: boolean; mono?: boolean }) {
-  return <td className={cn("px-3 py-2 align-middle", numeric && "text-right tabular-nums", mono && "font-mono text-xs", className)} {...props} />;
+  return <td className={cn("px-4 py-3 align-middle", numeric && "text-right tabular-nums", mono && "font-mono text-xs", className)} {...props} />;
 }
 
 /** The message of an empty table, inside it. */
 export function TEmpty({ colSpan, children }: { colSpan: number; children: ReactNode }) {
   return (
     <tr>
-      <td colSpan={colSpan} className="px-3 py-6 text-center text-sm text-muted-foreground">
+      <td colSpan={colSpan} className="px-4 py-8 text-center text-sm text-muted-foreground">
         {children}
       </td>
     </tr>

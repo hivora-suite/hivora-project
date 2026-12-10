@@ -2,12 +2,13 @@
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
+from datetime import date
 
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from hivora_project.core.clock import Clock
-from hivora_project.core.errors import ConflictError
+from hivora_project.core.errors import ConflictError, ValidationError
 from hivora_project.member import access
 from hivora_project.member.access import Actor, MemberInfo, ProjectNotFoundError
 from hivora_project.member.models import ProjectMember, ProjectRole, Role, User
@@ -20,6 +21,19 @@ class ProjectArchivedError(ConflictError):
 
 class PersonalProjectError(ConflictError):
     code = "personal_project"
+
+
+class BeforeProjectStartError(ValidationError):
+    code = "before_project_start"
+
+
+def check_start(project: Project, *days: object) -> None:
+    """A shared project's dates are on or after its start; a personal project has no start.
+    ``days``: values as sent; only dates are checked."""
+    if project.owner_id is None and any(
+        isinstance(d, date) and d < project.start_date for d in days
+    ):
+        raise BeforeProjectStartError("a date is before the project start")
 
 
 @dataclass(frozen=True, slots=True)
@@ -107,13 +121,21 @@ class ProjectService:
                 for project, role, pin in rows
             ]
 
-    async def create(self, actor: Actor, name: str, description: str, language: str) -> ProjectView:
+    async def create(
+        self,
+        actor: Actor,
+        name: str,
+        description: str,
+        language: str,
+        start_date: date | None = None,
+    ) -> ProjectView:
         async with self.sessions() as session, session.begin():
             project = Project(
                 name=name,
                 description=description,
                 created_by=actor.user_id,
                 created_at=self.clock.now(),
+                start_date=start_date or self.clock.now().date(),
             )
             session.add(project)
             await session.flush()
@@ -132,6 +154,7 @@ class ProjectService:
                     name="Personal",
                     created_by=actor.user_id,
                     created_at=self.clock.now(),
+                    start_date=self.clock.now().date(),
                     owner_id=actor.user_id,
                 )
                 session.add(project)
@@ -147,7 +170,13 @@ class ProjectService:
             return await with_pin(session, actor, view)
 
     async def update(
-        self, actor: Actor, project_id: int, *, name: str | None, description: str | None
+        self,
+        actor: Actor,
+        project_id: int,
+        *,
+        name: str | None,
+        description: str | None,
+        start_date: date | None = None,
     ) -> ProjectView:
         async with self.sessions() as session, session.begin():
             view = await open_project(session, actor, project_id, ProjectRole.MANAGER)
@@ -155,6 +184,8 @@ class ProjectService:
                 view.project.name = name
             if description is not None:
                 view.project.description = description
+            if start_date is not None:  # lines already dated before it stay, shown as such
+                view.project.start_date = start_date
             return await with_pin(session, actor, view)
 
     async def set_archived(self, actor: Actor, project_id: int, *, archived: bool) -> ProjectView:

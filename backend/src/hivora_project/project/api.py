@@ -1,6 +1,6 @@
 """Project routes (/api/v1/projects). Each action's role is checked by the service."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter
@@ -26,17 +26,20 @@ class ProjectOut(BaseModel):
     pinned: bool = Field(description="Shown in the account's side menu")
     personal: bool = Field(description="The account's own project (My kanban), seen only by it")
     created_at: datetime
+    start_date: date = Field(description="Nothing of the project is dated before it")
 
 
 class ProjectCreateIn(BaseModel):
     name: Name
     description: Description = ""
     language: Literal["fr", "en"] = "fr"  # of the default columns
+    start_date: date | None = Field(None, description="Today when left out")
 
 
 class ProjectUpdateIn(BaseModel):
     name: Name | None = None
     description: Description | None = None
+    start_date: date | None = None
 
 
 class MemberOut(BaseModel):
@@ -69,6 +72,7 @@ def project_out(view: ProjectView) -> ProjectOut:
         pinned=view.pinned,
         personal=project.owner_id is not None,
         created_at=project.created_at,
+        start_date=project.start_date,
     )
 
 
@@ -84,7 +88,9 @@ async def list_projects(
 @router.post("", status_code=201)
 async def create_project(body: ProjectCreateIn, principal: Member, rt: RuntimeDep) -> ProjectOut:
     return project_out(
-        await rt.projects.create(actor(principal), body.name, body.description, body.language)
+        await rt.projects.create(
+            actor(principal), body.name, body.description, body.language, body.start_date
+        )
     )
 
 
@@ -98,7 +104,11 @@ async def update_project(
     project_id: int, body: ProjectUpdateIn, principal: Member, rt: RuntimeDep
 ) -> ProjectOut:
     view = await rt.projects.update(
-        actor(principal), project_id, name=body.name, description=body.description
+        actor(principal),
+        project_id,
+        name=body.name,
+        description=body.description,
+        start_date=body.start_date,
     )
     return project_out(view)
 

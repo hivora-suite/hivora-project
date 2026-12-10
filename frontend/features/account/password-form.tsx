@@ -35,7 +35,7 @@ export function PasswordForm({ onDone }: { onDone?: () => void }) {
   };
 
   return (
-    <form className="grid gap-4" onSubmit={submit}>
+    <form className="grid gap-5" onSubmit={submit}>
       <div className="grid gap-1.5">
         <Label htmlFor="current">{t("password.current")}</Label>
         <Input id="current" name="current" type="password" autoComplete="current-password" required />

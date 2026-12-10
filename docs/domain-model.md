@@ -20,11 +20,16 @@ Modèle conceptuel. Le schéma réel vit dans les migrations Alembic, à partir 
 |---|---|
 | `user` | identifiant, nom d'utilisateur, empreinte du mot de passe, rôle d'instance, désactivé, mot de passe à changer, secret TOTP chiffré, TOTP actif, empreintes des codes de secours |
 | `session` | identifiant, utilisateur, empreinte du jeton, jeton CSRF, création, expiration |
-| `project` | identifiant, nom, description, créateur, création, archivage (réversible), propriétaire (projet personnel de Mon kanban, sinon vide) |
+| `project` | identifiant, nom, description, date de début (D42), créateur, création, archivage (réversible), propriétaire (projet personnel de Mon kanban, sinon vide) |
 | `project_member` | projet, utilisateur, rôle de projet |
 | `project_pin` | projet, utilisateur : projets épinglés dans le menu du compte |
 | `task_placement` | compte, carte d'un projet, colonne perso, position : mon classement dans Mon kanban, sans toucher la carte |
 | `calendar_event` | projet ou propriétaire (événement personnel, privé), titre, dates et heures (`HH:MM`, vides : journée entière) de début et de fin, couleur d'étiquette, note, auteur : élément daté du calendrier, hors Kanban (une création « Ajouter au Kanban » donne une `task`, D39) |
+| `plan_item` | identifiant, projet, parent (phase d'une étape ou d'un jalon), genre (`phase`, `step`, `milestone`), titre, position, fréquence, hypothèses, début, fin : ligne du WBS et du Gantt (D41) |
+| `plan_link` | étape ou jalon précédent, suivant : dépendance fin → début |
+| `plan_person` | identifiant, projet, membre ou nom libre, position : colonne d'heures du WBS |
+| `plan_effort` | ligne, personne, heures |
+| `plan_setting` | projet, heures par jour (7) |
 | `board_column` | identifiant, projet, nom, position, Terminé (une par kanban : y être = validée) |
 | `task` | identifiant, projet, colonne, titre, description, position, début, échéance, étiquettes, créateur, création, mise à jour, validée |
 | `task_assignee` | tâche, utilisateur |
@@ -32,7 +37,7 @@ Modèle conceptuel. Le schéma réel vit dans les migrations Alembic, à partir 
 | `task_event` | identifiant, tâche, utilisateur, action, détail, date |
 | `comment` | identifiant, tâche, auteur, texte, création, modification |
 
-Une tâche V1 n'a ni estimation ni dépendance.
+Une tâche V1 n'a ni estimation ni dépendance : le WBS et le Gantt sont indépendants du Kanban.
 
 ## Invariants
 
@@ -61,3 +66,11 @@ Une tâche V1 n'a ni estimation ni dépendance.
 
 - Un commentaire ne peut être modifié que par son auteur.
 - Un commentaire appartient à une seule tâche et disparaît avec elle.
+
+**WBS et Gantt**
+
+- Une phase est à la racine ; une étape est dans une phase ; un jalon est à la racine ou dans une phase. Numéros calculés : phases à partir de 0, étapes `phase.n`.
+- Total d'une étape : fréquence × somme des heures ; jours : heures ÷ heures par jour.
+- Une étape a deux dates ou aucune, la fin pas avant le début ; un jalon a une date. Une phase n'a pas de dates : sa barre couvre ses étapes et jalons.
+- Une dépendance relie deux étapes ou jalons du projet, sans cycle. Le suivant commence après la fin du précédent : un changement de dates pousse les suivants, durée gardée.
+- Supprimer une phase supprime ses étapes et jalons ; supprimer une personne, ses heures.

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Collapse } from "@/components/ui/collapse";
 import { Input, Label } from "@/components/ui/input";
 import type { BoardTask, ProjectMember } from "@/lib/api/client";
-import { boardApi, useProjectMutation } from "@/lib/api/hooks";
+import { boardApi, useProjectMutation, useProjectStart } from "@/lib/api/hooks";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -27,6 +27,7 @@ export function TaskOptions({ projectId, task, members, canEdit, logOpen, onTogg
   onToggleLog: () => void;
 }) {
   const { t, lang, errorMessage } = useI18n();
+  const start = useProjectStart(projectId);
   const [panel, setPanel] = useState<Panel | null>(null);
   const update = useProjectMutation(boardApi.updateTask);
   const save = (fields: Omit<Parameters<typeof boardApi.updateTask>[0], "id" | "taskId">) => update.mutate({ id: projectId, taskId: task.id, ...fields });
@@ -111,7 +112,7 @@ export function TaskOptions({ projectId, task, members, canEdit, logOpen, onTogg
             <div key={name} className="grid gap-1.5">
               <Label htmlFor={`task-${name}`}>{t(`board.${name}`)}</Label>
               <div className="flex gap-1">
-                <Input id={`task-${name}`} name={name} type="date" defaultValue={task[name === "start" ? "start_date" : "due_date"] ?? ""} />
+                <Input id={`task-${name}`} name={name} type="date" min={start} defaultValue={task[name === "start" ? "start_date" : "due_date"] ?? ""} />
                 {clear(t("board.clearDate"), saveDates, name)}
               </div>
             </div>

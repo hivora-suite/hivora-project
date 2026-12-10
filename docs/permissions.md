@@ -29,6 +29,8 @@
 | Supprimer définitivement le projet | Oui | Non | Non |
 | Épingler le projet dans son menu | Oui | Oui | Oui |
 | Créer, modifier, supprimer un événement du calendrier | Oui | Oui | Non |
+| Voir le WBS et le Gantt | Oui | Oui | Oui |
+| Modifier le WBS et le Gantt (lignes, personnes, heures, dates, jalons, dépendances) | Oui | Oui | Non |
 
 Un événement personnel (Mon planning) et le projet personnel (Tâches perso de Mon kanban) ne sont visibles et modifiables que par leur propriétaire, administrateurs compris. Le projet personnel n'a ni membres, ni épingle, ni archivage, ni suppression ; il part avec le compte.
 | Gérer les membres et leurs rôles | Oui | Non | Non |

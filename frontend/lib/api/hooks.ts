@@ -19,6 +19,7 @@ import {
   type TaskEvent,
   type CalendarEvent,
   type MyBoard,
+  type Plan,
   type User,
 } from "./client";
 
@@ -100,6 +101,12 @@ export const useProjects = (archived: boolean) =>
 export const useProject = (id: number) =>
   useQuery({ queryKey: [...keys.projects, id], queryFn: () => api<Project>(`/projects/${id}`), enabled: id > 0, retry: false });
 
+/** A shared project's first day: the earliest date its forms take. None for a personal project. */
+export function useProjectStart(id: number | null) {
+  const { data } = useProject(id ?? 0);
+  return data && !data.personal ? data.start_date : undefined;
+}
+
 export const useMembers = (id: number) =>
   useQuery({ queryKey: [...keys.projects, id, "members"], queryFn: () => api<ProjectMember[]>(`/projects/${id}/members`) });
 
@@ -132,7 +139,7 @@ export function useProjectMutation<V>(fn: (v: V) => Promise<unknown>, scope?: { 
 }
 
 export const projectApi = {
-  update: ({ id, ...b }: { id: number; name: string; description: string }) =>
+  update: ({ id, ...b }: { id: number; name: string; description: string; start_date: string }) =>
     api<Project>(`/projects/${id}`, { method: "PATCH", body: b }),
   archive: (id: number) => api<Project>(`/projects/${id}/archive`, { method: "POST" }),
   unarchive: (id: number) => api<Project>(`/projects/${id}/unarchive`, { method: "POST" }),
@@ -194,6 +201,32 @@ export const eventApi = {
   update: ({ id, eventId, ...b }: Partial<EventFields> & { id: number | null; eventId: number }) =>
     api<CalendarEvent>(`${events(id)}/${eventId}`, { method: "PATCH", body: b }),
   remove: ({ id, eventId }: { id: number | null; eventId: number }) => api<void>(`${events(id)}/${eventId}`, { method: "DELETE" }),
+};
+
+/** A project's WBS and Gantt, whole: every change reads it again (a new date pushes others). */
+export const usePlan = (id: number) =>
+  useQuery({ queryKey: [...keys.projects, id, "plan"], queryFn: () => api<Plan>(`/projects/${id}/plan`) });
+
+const plan = (id: number) => `/projects/${id}/plan`;
+type ItemFields = { title?: string; frequency?: number; hypotheses?: string; start_date?: string | null; end_date?: string | null; position?: number };
+export const planApi = {
+  setHoursPerDay: ({ id, hours_per_day }: { id: number; hours_per_day: number }) =>
+    api<void>(`${plan(id)}/settings`, { method: "PUT", body: { hours_per_day } }),
+  addItem: ({ id, ...b }: { id: number; kind: "phase" | "step" | "milestone"; title: string; parent_id?: number | null; start_date?: string }) =>
+    api<{ id: number }>(`${plan(id)}/items`, { method: "POST", body: b }),
+  updateItem: ({ id, itemId, ...b }: ItemFields & { id: number; itemId: number }) =>
+    api<void>(`${plan(id)}/items/${itemId}`, { method: "PATCH", body: b }),
+  deleteItem: ({ id, itemId }: { id: number; itemId: number }) => api<void>(`${plan(id)}/items/${itemId}`, { method: "DELETE" }),
+  setHours: ({ id, itemId, personId, hours }: { id: number; itemId: number; personId: number; hours: number }) =>
+    api<void>(`${plan(id)}/items/${itemId}/hours/${personId}`, { method: "PUT", body: { hours } }),
+  addPerson: ({ id, ...b }: { id: number; user_id?: number; name?: string }) => api<{ id: number }>(`${plan(id)}/people`, { method: "POST", body: b }),
+  renamePerson: ({ id, personId, name }: { id: number; personId: number; name: string }) =>
+    api<void>(`${plan(id)}/people/${personId}`, { method: "PATCH", body: { name } }),
+  deletePerson: ({ id, personId }: { id: number; personId: number }) => api<void>(`${plan(id)}/people/${personId}`, { method: "DELETE" }),
+  link: ({ id, from_id, to_id }: { id: number; from_id: number; to_id: number }) =>
+    api<void>(`${plan(id)}/links`, { method: "POST", body: { from_id, to_id } }),
+  unlink: ({ id, from_id, to_id }: { id: number; from_id: number; to_id: number }) =>
+    api<void>(`${plan(id)}/links/${from_id}/${to_id}`, { method: "DELETE" }),
 };
 
 export const useComments = (id: number, taskId: number) =>

@@ -283,6 +283,66 @@ test("the admin signs in, replaces the initial password, creates an account, sig
   await page.getByRole("button", { name: "Nouveau projet" }).click();
   await page.locator("#project-name").fill("Brouillon");
   await page.getByRole("dialog").getByRole("button", { name: "Créer" }).click();
+
+  // The WBS: a phase, two steps, a free person's hours, totals in hours and days.
+  await page.getByRole("link", { name: "WBS", exact: true }).click();
+  await page.getByRole("button", { name: "Ajouter une phase" }).click();
+  await page.getByRole("dialog").getByLabel("Intitulé").fill("Cadrage");
+  await page.getByRole("dialog").getByRole("button", { name: "Ajouter" }).click();
+  for (const step of ["Note de cadrage", "Relecture"]) {
+    await page.getByRole("button", { name: "Ajouter une étape à la phase 0" }).click();
+    await page.getByRole("dialog").getByLabel("Intitulé").fill(step);
+    await page.getByRole("dialog").getByRole("button", { name: "Ajouter" }).click();
+    await expect(page.getByLabel("Intitulé").and(page.locator(`[value="${step}"]`))).toBeVisible();
+  }
+  await page.getByRole("button", { name: "Ajouter une personne" }).click();
+  await page.getByRole("menuitem", { name: "Personne libre…" }).click();
+  await page.getByRole("dialog").getByLabel("Nom").fill("Consultant");
+  await page.getByRole("dialog").getByRole("button", { name: "Ajouter" }).click();
+  await page.getByLabel("Heures de Consultant pour Note de cadrage").fill("14");
+  await page.getByLabel("Fréquence de Note de cadrage").fill("2");
+  await page.getByLabel("Fréquence de Note de cadrage").press("Enter");
+  const totals = page.locator("tfoot tr").first();
+  await expect(totals).toContainText("28");
+  await expect(page.locator("tfoot tr").nth(1)).toContainText("4");
+
+  // The Gantt: the WBS's steps without hours, dated, linked, and pushed when moved.
+  const inDays = (n: number) => new Date(Date.now() + n * 864e5).toLocaleDateString("en-CA");
+  await page.getByRole("link", { name: "Gantt", exact: true }).click();
+  for (const [step, from, to] of [["Note de cadrage", 2, 4], ["Relecture", 2, 3]] as const) {
+    await page.getByRole("button", { name: step, exact: true }).click();
+    await page.locator("#line-start").fill(inDays(from));
+    await page.locator("#line-end").fill(inDays(to));
+    await expect(page.locator("#line-end")).toHaveValue(inDays(to));
+    await page.getByRole("button", { name: "Fermer" }).click();
+    await expect(page.getByRole("button", { name: new RegExp(`${step} · ${inDays(from)} → ${inDays(to)}`) })).toBeVisible();
+  }
+  await page.getByRole("button", { name: "Relecture", exact: true }).click();
+  await page.getByLabel("Ajouter une étape ou un jalon à attendre…").selectOption({ label: "Note de cadrage" });
+  await expect(page.getByRole("dialog")).toContainText("Note de cadrage");
+  await page.getByRole("button", { name: "Fermer" }).click();
+  const review = page.getByRole("button", { name: /^0\.2 Relecture · / });
+  await expect(review).toHaveAccessibleName(`0.2 Relecture · ${inDays(5)} → ${inDays(6)}`); // pushed after 0.1
+  const noteBar = page.getByRole("button", { name: /^0\.1 Note de cadrage · / });
+  const barBox = (await noteBar.boundingBox())!;
+  await page.mouse.move(barBox.x + barBox.width / 2, barBox.y + barBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(barBox.x + barBox.width / 2 + (barBox.width / 3) * 2, barBox.y + barBox.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await expect(noteBar).toHaveAccessibleName(`0.1 Note de cadrage · ${inDays(4)} → ${inDays(6)}`);
+  await expect(review).toHaveAccessibleName(`0.2 Relecture · ${inDays(7)} → ${inDays(8)}`);
+  await expect(noteBar).toHaveAttribute("aria-busy", "false");
+  await noteBar.press("Alt+ArrowLeft");
+  await expect(noteBar).toHaveAccessibleName(`0.1 Note de cadrage · ${inDays(3)} → ${inDays(5)}`);
+  await page.getByRole("button", { name: "Ajouter un jalon" }).click();
+  await page.getByRole("dialog").getByLabel("Intitulé").fill("Validation client");
+  await page.getByRole("dialog").getByRole("button", { name: "Ajouter" }).click();
+  await expect(page.getByRole("button", { name: `Jalon Validation client · ${inDays(0)}` })).toBeVisible();
+  // Back to the WBS: milestones stay out of it.
+  await page.getByRole("link", { name: "WBS", exact: true }).click();
+  await expect(page.getByLabel("Fréquence de Note de cadrage")).toHaveValue("2");
+  await expect(page.locator("main")).not.toContainText("Validation client");
+
   await page.getByRole("link", { name: "Projets" }).click();
   // A new project is pinned in the side menu; unpinning takes it out.
   const nav = page.getByRole("navigation");

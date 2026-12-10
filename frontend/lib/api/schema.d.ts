@@ -501,6 +501,161 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Plan */
+        get: operations["get_plan_api_v1_projects__project_id__plan_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/plan/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Item */
+        post: operations["add_item_api_v1_projects__project_id__plan_items_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/plan/items/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Item */
+        delete: operations["delete_item_api_v1_projects__project_id__plan_items__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Item */
+        patch: operations["update_item_api_v1_projects__project_id__plan_items__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/plan/items/{item_id}/hours/{person_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Hours */
+        put: operations["set_hours_api_v1_projects__project_id__plan_items__item_id__hours__person_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/plan/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Link */
+        post: operations["link_api_v1_projects__project_id__plan_links_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/plan/links/{from_id}/{to_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Unlink */
+        delete: operations["unlink_api_v1_projects__project_id__plan_links__from_id___to_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/plan/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Person */
+        post: operations["add_person_api_v1_projects__project_id__plan_people_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/plan/people/{person_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Person */
+        delete: operations["delete_person_api_v1_projects__project_id__plan_people__person_id__delete"];
+        options?: never;
+        head?: never;
+        /** Rename Person */
+        patch: operations["rename_person_api_v1_projects__project_id__plan_people__person_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/plan/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Settings */
+        put: operations["set_settings_api_v1_projects__project_id__plan_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/tasks": {
         parameters: {
             query?: never;
@@ -582,12 +737,12 @@ export interface paths {
         put?: never;
         /**
          * Complete Task
-         * @description Validates a card; in a shared project it goes to the Done column.
+         * @description Validates a card: a status, the card does not move.
          */
         post: operations["complete_task_api_v1_projects__project_id__tasks__task_id__complete_post"];
         /**
          * Reopen Task
-         * @description No longer validated; in a shared project it goes back to the column it came from.
+         * @description No longer validated; the card does not move.
          */
         delete: operations["reopen_task_api_v1_projects__project_id__tasks__task_id__complete_delete"];
         options?: never;
@@ -854,6 +1009,11 @@ export interface components {
             /** Id */
             id: number;
         };
+        /** CreatedOut */
+        CreatedOut: {
+            /** Id */
+            id: number;
+        };
         /** EventIn */
         EventIn: {
             /**
@@ -943,17 +1103,71 @@ export interface components {
             /** Version */
             version: string;
         };
+        /** HoursIn */
+        HoursIn: {
+            /** Hours */
+            hours: number;
+        };
         /** ItemCreateIn */
         ItemCreateIn: {
             /** Title */
             title: string;
         };
-        /** ItemUpdateIn */
-        ItemUpdateIn: {
-            /** Done */
-            done?: boolean;
+        /** ItemIn */
+        ItemIn: {
+            /** End Date */
+            end_date?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "phase" | "step" | "milestone";
+            /** Parent Id */
+            parent_id?: number | null;
+            /** Start Date */
+            start_date?: string | null;
             /** Title */
-            title?: string;
+            title: string;
+        };
+        /** ItemOut */
+        ItemOut: {
+            /** End Date */
+            end_date: string | null;
+            /** Frequency */
+            frequency: number;
+            /** Hours */
+            hours: {
+                [key: string]: number;
+            };
+            /** Hypotheses */
+            hypotheses: string;
+            /** Id */
+            id: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "phase" | "step" | "milestone";
+            /** Parent Id */
+            parent_id: number | null;
+            /** Start Date */
+            start_date: string | null;
+            /** Title */
+            title: string;
+        };
+        /** LinkIn */
+        LinkIn: {
+            /** From Id */
+            from_id: number;
+            /** To Id */
+            to_id: number;
+        };
+        /** LinkOut */
+        LinkOut: {
+            /** From Id */
+            from_id: number;
+            /** To Id */
+            to_id: number;
         };
         /** LoginIn */
         LoginIn: {
@@ -1073,6 +1287,40 @@ export interface components {
             /** New */
             new: string;
         };
+        /**
+         * PersonIn
+         * @description A project member (``user_id``) or a free name.
+         */
+        PersonIn: {
+            /** Name */
+            name?: string | null;
+            /** User Id */
+            user_id?: number | null;
+        };
+        /** PersonOut */
+        PersonOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** User Id */
+            user_id: number | null;
+        };
+        /**
+         * PlanOut
+         * @description Items in order: phases and root milestones by position, each line's children after it
+         *     in the client's tree (``parent_id``).
+         */
+        PlanOut: {
+            /** Hours Per Day */
+            hours_per_day: number;
+            /** Items */
+            items: components["schemas"]["ItemOut"][];
+            /** Links */
+            links: components["schemas"]["LinkOut"][];
+            /** People */
+            people: components["schemas"]["PersonOut"][];
+        };
         /** ProjectCreateIn */
         ProjectCreateIn: {
             /**
@@ -1088,6 +1336,11 @@ export interface components {
             language: "fr" | "en";
             /** Name */
             name: string;
+            /**
+             * Start Date
+             * @description Today when left out
+             */
+            start_date?: string | null;
         };
         /** ProjectOut */
         ProjectOut: {
@@ -1115,6 +1368,12 @@ export interface components {
              */
             pinned: boolean;
             role: components["schemas"]["ProjectRole"];
+            /**
+             * Start Date
+             * Format: date
+             * @description Nothing of the project is dated before it
+             */
+            start_date: string;
         };
         /**
          * ProjectRole
@@ -1127,11 +1386,18 @@ export interface components {
             description?: string | null;
             /** Name */
             name?: string | null;
+            /** Start Date */
+            start_date?: string | null;
         };
         /** RecoveryCodesOut */
         RecoveryCodesOut: {
             /** Recovery Codes */
             recovery_codes: string[];
+        };
+        /** RenameIn */
+        RenameIn: {
+            /** Name */
+            name: string;
         };
         /**
          * Role
@@ -1161,6 +1427,11 @@ export interface components {
             last_seen_at: string;
             /** User Agent */
             user_agent: string | null;
+        };
+        /** SettingIn */
+        SettingIn: {
+            /** Hours Per Day */
+            hours_per_day: number;
         };
         /** TaskCreateIn */
         TaskCreateIn: {
@@ -1309,6 +1580,28 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** ItemUpdateIn */
+        hivora_project__planning__plan_api__ItemUpdateIn: {
+            /** End Date */
+            end_date?: string | null;
+            /** Frequency */
+            frequency?: number | null;
+            /** Hypotheses */
+            hypotheses?: string | null;
+            /** Position */
+            position?: number | null;
+            /** Start Date */
+            start_date?: string | null;
+            /** Title */
+            title?: string | null;
+        };
+        /** ItemUpdateIn */
+        hivora_project__task__api__ItemUpdateIn: {
+            /** Done */
+            done?: boolean;
+            /** Title */
+            title?: string;
         };
     };
     responses: never;
@@ -2047,7 +2340,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ItemUpdateIn"];
+                "application/json": components["schemas"]["hivora_project__task__api__ItemUpdateIn"];
             };
         };
         responses: {
@@ -2500,6 +2793,367 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_plan_api_v1_projects__project_id__plan_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_item_api_v1_projects__project_id__plan_items_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_item_api_v1_projects__project_id__plan_items__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+                item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_item_api_v1_projects__project_id__plan_items__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+                item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["hivora_project__planning__plan_api__ItemUpdateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_hours_api_v1_projects__project_id__plan_items__item_id__hours__person_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+                item_id: number;
+                person_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HoursIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    link_api_v1_projects__project_id__plan_links_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unlink_api_v1_projects__project_id__plan_links__from_id___to_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+                from_id: number;
+                to_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_person_api_v1_projects__project_id__plan_people_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PersonIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_person_api_v1_projects__project_id__plan_people__person_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+                person_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rename_person_api_v1_projects__project_id__plan_people__person_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+                person_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RenameIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_settings_api_v1_projects__project_id__plan_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettingIn"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             204: {

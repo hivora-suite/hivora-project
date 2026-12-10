@@ -53,7 +53,7 @@ function CreateUserDialog({ open, onOpenChange }: { open: boolean; onOpenChange:
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent title={t("users.add")} closeLabel={t("common.close")}>
-        <form className="grid gap-4" onSubmit={submit}>
+        <form className="grid gap-5" onSubmit={submit}>
           <div className="grid gap-1.5">
             <Label htmlFor="new-username">{t("users.username")}</Label>
             <Input id="new-username" name="username" required autoComplete="off" pattern="[a-z0-9][a-z0-9._\-]{1,63}" />
@@ -85,7 +85,7 @@ function ResetPasswordDialog({ user, onClose }: { user: User | null; onClose: ()
     <Dialog open={!!user} onOpenChange={(o) => !o && onClose()}>
       <DialogContent title={t("users.resetPassword")} description={user?.username} closeLabel={t("common.close")}>
         <form
-          className="grid gap-4"
+          className="grid gap-5"
           onSubmit={(e) => {
             e.preventDefault();
             const temporary = String(new FormData(e.currentTarget).get("temporary"));

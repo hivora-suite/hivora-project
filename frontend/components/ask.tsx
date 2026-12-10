@@ -4,10 +4,11 @@ import { createContext, useCallback, useContext, useRef, useState, type ReactNod
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { Input, Label } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
 
-type Question = { title: string; action: string; danger?: boolean; field?: { label: string; value?: string; max: number } };
+/** `description`: what the question is about (the phase a step goes in…), under the title. */
+type Question = { title: string; description?: string; action: string; danger?: boolean; field?: { label: string; value?: string; max: number } };
 type Ask = (q: Question) => Promise<string | null>;
 
 const AskContext = createContext<Ask>(() => Promise.resolve(null));
@@ -39,16 +40,22 @@ export function AskProvider({ children }: { children: ReactNode }) {
       {children}
       <Dialog open={!!question} onOpenChange={(open) => !open && close(null)}>
         {question && (
-          <DialogContent title={question.title} closeLabel={t("common.close")} className="max-w-sm">
+          <DialogContent title={question.title} description={question.description} closeLabel={t("common.close")} className="max-w-md">
             <form
-              className="grid gap-4"
+              noValidate
+              className="grid gap-6"
               onSubmit={(e) => {
                 e.preventDefault();
                 const value = String(new FormData(e.currentTarget).get("value") ?? "").trim();
                 if (!question.field || value) close(value);
               }}
             >
-              {question.field && <Input name="value" required autoFocus maxLength={question.field.max} defaultValue={question.field.value} aria-label={question.field.label} placeholder={question.field.label} autoComplete="off" />}
+              {question.field && (
+                <div className="grid gap-2">
+                  <Label htmlFor="ask-value">{question.field.label}</Label>
+                  <Input id="ask-value" name="value" autoFocus maxLength={question.field.max} defaultValue={question.field.value} autoComplete="off" />
+                </div>
+              )}
               <div className="flex justify-end gap-2">
                 <Button type="button" variant="ghost" onClick={() => close(null)}>
                   {t("common.cancel")}

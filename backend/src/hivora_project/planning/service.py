@@ -8,7 +8,7 @@ from hivora_project.core.errors import NotFoundError, ValidationError
 from hivora_project.member.access import Actor
 from hivora_project.member.models import ProjectRole
 from hivora_project.planning.models import CalendarEvent
-from hivora_project.project.service import open_project
+from hivora_project.project.service import check_start, open_project
 
 
 class EventNotFoundError(NotFoundError):
@@ -37,7 +37,7 @@ class EventService:
         self, actor: Actor, project_id: int | None, fields: dict[str, object]
     ) -> CalendarEvent:
         async with self.sessions() as session, session.begin():
-            await _open(session, actor, project_id, ProjectRole.CONTRIBUTOR)
+            await _open(session, actor, project_id, ProjectRole.CONTRIBUTOR, dates=fields)
             event = CalendarEvent(
                 project_id=project_id,
                 owner_id=actor.user_id if project_id is None else None,
@@ -52,7 +52,7 @@ class EventService:
         self, actor: Actor, project_id: int | None, event_id: int, fields: dict[str, object]
     ) -> CalendarEvent:
         async with self.sessions() as session, session.begin():
-            await _open(session, actor, project_id, ProjectRole.CONTRIBUTOR)
+            await _open(session, actor, project_id, ProjectRole.CONTRIBUTOR, dates=fields)
             event = await _event(session, actor, project_id, event_id)
             for name, value in fields.items():
                 setattr(event, name, value)
@@ -72,9 +72,13 @@ async def _open(
     needed: ProjectRole,
     *,
     writable: bool = True,
+    dates: dict[str, object] | None = None,
 ) -> None:
+    """``dates``: the fields sent, whose dates must not be before the project start."""
     if project_id is not None:
-        await open_project(session, actor, project_id, needed, writable=writable)
+        view = await open_project(session, actor, project_id, needed, writable=writable)
+        if dates:
+            check_start(view.project, *dates.values())
 
 
 async def _event(

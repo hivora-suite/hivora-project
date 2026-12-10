@@ -49,10 +49,12 @@ export function Checklist({ projectId, task, canEdit }: { projectId: number; tas
       ))}
       {canEdit && (
         <form
+          noValidate
           onSubmit={(e) => {
             e.preventDefault();
             const form = e.currentTarget;
-            add.mutate({ id: projectId, taskId: task.id, title: String(new FormData(form).get("title")) }, { onSuccess: () => form.reset() });
+            const title = String(new FormData(form).get("title")).trim();
+            if (title) add.mutate({ id: projectId, taskId: task.id, title }, { onSuccess: () => form.reset() });
           }}
         >
           <Input name="title" required maxLength={200} autoComplete="off" placeholder={t("board.addItem")} aria-label={t("board.addItem")} />

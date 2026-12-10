@@ -77,7 +77,7 @@ function Members({ project }: { project: Project }) {
   const busy = setRole.isPending || remove.isPending;
   const error = setRole.error ?? remove.error;
   return (
-    <div className="grid max-w-3xl gap-4">
+    <div className="grid max-w-3xl gap-6">
       {error && <Alert tone="danger">{errorMessage(error)}</Alert>}
       <Table>
         <THead>

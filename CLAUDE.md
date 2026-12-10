@@ -39,7 +39,7 @@ Lire ce fichier, `docs/STATE.md`, puis seulement le document routé. Un lot par 
 | Build, release | `deployment.md` |
 | Code, tests, SQL, classification | `conventions.md` |
 | Règles IA détaillées | `ai-rules.md` |
-| Choix passés | `decisions.md` |
+| Choix passés | `decisions.md`, `decisions-2.md` |
 
 ## Sécurité
 Jamais de secret (clé, token, mot de passe, certificat) ni d'infrastructure réelle (IP, serveurs, URLs de production, SSH) dans les `CLAUDE.md`, la documentation, graphify, les commits, les issues ou les exemples. Tout secret exposé est compromis et doit être remplacé.
